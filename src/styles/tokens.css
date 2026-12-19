@@ -1,0 +1,12 @@
+/* Paleta, tipografía y medidas compartidas de la invitación. */
+:root {
+  --cielo: #87BFE6; --cielo-claro: #CFE6F6; --cielo-muy-claro: #EEF6FC;
+  --gris-claro: #E6EAEE; --gris-fondo: #F5F7F9;
+  --azul-profundo: #264A6E; --carbon: #3E4750;
+  --champana: #C8A96A; --marfil: #FFFDF9; --eucalipto: #9DB4C3;
+  --fuente-script: 'Great Vibes', cursive;
+  --fuente-titulo: 'Cormorant Garamond', Georgia, serif;
+  --fuente-texto: 'Montserrat', system-ui, sans-serif;
+  --radio: 18px; --sombra: 0 10px 30px rgba(38, 74, 110, 0.10);
+  --ancho-contenido: 720px; --espacio-seccion: clamp(4rem, 10vw, 7rem);
+}

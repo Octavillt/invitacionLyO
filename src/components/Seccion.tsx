@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+import { useAparecer } from '../hooks/useAparecer'
+import { Separador } from './decoracion/Separador'
+import styles from './Seccion.module.css'
+
+/** Fondos alternables de las secciones. */
+export type FondoSeccion = 'marfil' | 'cielo' | 'gris'
+
+interface PropsSeccion {
+  /** Identificador del elemento; también forma el id del encabezado `${id}-titulo`. */
+  id: string
+  /**
+   * Título de la sección. Si se omite, el contenido debe traer su propio
+   * encabezado con id `${id}-titulo` (requisito de aria-labelledby).
+   */
+  titulo?: string
+  fondo?: FondoSeccion
+  children: ReactNode
+}
+
+/** Marco común de sección: título, separador, contenido centrado y aparición suave. */
+export function Seccion({ id, titulo, fondo = 'marfil', children }: PropsSeccion) {
+  const referencia = useAparecer<HTMLElement>()
+  const clases = `${styles.seccion} ${styles[fondo] ?? ''} aparecer`
+
+  return (
+    <section id={id} aria-labelledby={`${id}-titulo`} className={clases} ref={referencia}>
+      <div className={styles.contenido}>
+        {titulo !== undefined && (
+          <>
+            <h2 id={`${id}-titulo`} className={styles.titulo}>
+              {titulo}
+            </h2>
+            <Separador className={styles.separador} />
+          </>
+        )}
+        {children}
+      </div>
+    </section>
+  )
+}
