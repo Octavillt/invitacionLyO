@@ -1,0 +1,64 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { evento } from './evento'
+
+// Mismos nombres que el tipo NombreIcono de src/components/decoracion/Icono.tsx.
+const ICONOS = ['anillos', 'copas', 'corazon', 'cena', 'musica', 'ubicacion', 'calendario', 'regalo', 'reloj']
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
+const carpetaPublica = resolve(__dirname, '../../public')
+
+describe('src/config/evento.ts', () => {
+  it('la fecha es ISO con zona horaria explícita y válida', () => {
+    expect(evento.fecha).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/)
+    expect(Number.isNaN(new Date(evento.fecha).getTime())).toBe(false)
+  })
+
+  it('la fecha límite para confirmar es anterior a la boda', () => {
+    expect(evento.confirmacion.fechaLimite).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(new Date(`${evento.confirmacion.fechaLimite}T23:59:59-06:00`).getTime()).toBeLessThan(
+      new Date(evento.fecha).getTime(),
+    )
+  })
+
+  it('el itinerario va en orden, con horas HH:MM e iconos existentes', () => {
+    const horas = evento.itinerario.map((hito) => hito.hora)
+    for (const hora of horas) expect(hora).toMatch(HORA)
+    expect([...horas].sort()).toEqual(horas)
+    for (const hito of evento.itinerario) expect(ICONOS).toContain(hito.icono)
+  })
+
+  it('ceremonia y recepción tienen hora y búsqueda de mapa', () => {
+    for (const lugar of [evento.ceremonia, evento.recepcion]) {
+      expect(lugar.hora).toMatch(HORA)
+      expect(lugar.mapsQuery.trim()).not.toBe('')
+    }
+  })
+
+  it('la duración del evento es positiva', () => {
+    expect(evento.duracionHoras).toBeGreaterThan(0)
+  })
+
+  it('los colores sugeridos son hexadecimales', () => {
+    for (const color of evento.vestimenta.colores) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/)
+  })
+
+  it('las mesas de regalos apuntan a sitios https', () => {
+    for (const mesa of evento.mesaRegalos.mesas) expect(new URL(mesa.url).protocol).toBe('https:')
+  })
+
+  it('los teléfonos de contacto (si hay) van solo con dígitos y lada internacional', () => {
+    for (const contacto of evento.contactoWhatsApp) expect(contacto.telefono).toMatch(/^\d{11,15}$/)
+  })
+
+  it('cada foto configurada existe en public/fotos', () => {
+    const { portadaMovil, portadaEscritorio, historia, galeria } = evento.fotos
+    const rutas = [portadaMovil, portadaEscritorio, ...historia, ...galeria]
+    expect(rutas).toHaveLength(10)
+    for (const ruta of rutas) {
+      expect(ruta.startsWith(`${import.meta.env.BASE_URL}fotos/`)).toBe(true)
+      expect(existsSync(resolve(carpetaPublica, ruta.slice(import.meta.env.BASE_URL.length))), ruta).toBe(true)
+    }
+    expect(existsSync(resolve(carpetaPublica, 'fotos/vista-previa.jpg'))).toBe(true)
+  })
+})

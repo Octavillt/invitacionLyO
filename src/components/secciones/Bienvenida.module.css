@@ -1,0 +1,52 @@
+.marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.rama {
+  width: clamp(56px, 14vw, 150px);
+  height: auto;
+  flex-shrink: 0;
+}
+
+.texto {
+  max-width: 34rem;
+}
+
+.saludo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+  line-height: 1.55;
+  color: var(--azul-profundo);
+}
+
+.querida {
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+}
+
+.pases {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+}
+
+/* En pantallas estrechas la rama queda arriba del saludo, centrada. */
+@media (max-width: 480px) {
+  .marco {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rama {
+    width: 130px;
+  }
+
+  .rama:last-child {
+    display: none;
+  }
+
+  .texto {
+    margin-bottom: 0.75rem;
+  }
+}

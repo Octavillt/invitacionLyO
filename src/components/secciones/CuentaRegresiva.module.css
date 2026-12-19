@@ -1,0 +1,43 @@
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1.1rem 0.5rem 0.9rem;
+  border-radius: var(--radio);
+  background-color: var(--marfil);
+  box-shadow: var(--sombra);
+}
+
+.numero {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.1rem, 8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--azul-profundo);
+  font-variant-numeric: tabular-nums;
+}
+
+.etiqueta {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--carbon);
+}
+
+.mensaje {
+  font-family: var(--fuente-script);
+  font-size: clamp(2rem, 7vw, 3rem);
+  color: var(--azul-profundo);
+}
+
+@media (min-width: 640px) {
+  .tarjetas {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
