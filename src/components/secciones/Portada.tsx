@@ -19,7 +19,7 @@ export function Portada() {
       <div className={styles.velo} aria-hidden="true" />
       <div className={styles.contenido}>
         <p className={styles.titular}>{evento.titular}</p>
-        <h1 className={styles.monograma}>{evento.novios.monograma}</h1>
+        <h1 className={styles.nombres}>{evento.novios.nombres}</h1>
         <span className={styles.linea} aria-hidden="true" />
         <p className={styles.fecha}>{evento.fechaTexto}</p>
       </div>

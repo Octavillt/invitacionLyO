@@ -17,6 +17,7 @@ Esta es la **fase 1** del proyecto: base, sistema de diseño y todas las seccion
 | `pnpm dev` | Servidor de desarrollo con Vite |
 | `pnpm build` | Compila a estáticos en `dist/` (con revisión de tipos) |
 | `pnpm preview` | Sirve `dist/` de forma local |
+| `pnpm plantilla` | Regenera `docs/plantilla-invitados.xlsx` (hoja de cálculo de invitados) |
 | `pnpm test` | Pruebas unitarias con Vitest |
 | `pnpm lint` | Revisión con oxlint |
 | `pnpm typecheck` | Revisión de tipos (`tsc -b`) |
@@ -35,6 +36,10 @@ Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta
 ## Fotos
 
 Las fotos de muestra son temporales (Unsplash). Para sustituirlas por las reales, conserva el nombre de archivo y el formato indicado en **`docs/fotos.md`**.
+
+## Hoja de cálculo de invitados
+
+**`docs/plantilla-invitados.xlsx`** es la plantilla que los novios subirán a Google Sheets y llenarán con su lista de invitados (una fila por invitación; las columnas H a P y las hojas "Respuestas" y "Resumen" las llena el sistema). El uso y cada columna se explican en **`docs/hoja-invitados.md`**; para regenerar el archivo tras cambiar `scripts/generar-plantilla-invitados.mjs`, usa `pnpm plantilla`. El repo es público: la plantilla va sin datos de personas.
 
 ## Detalles técnicos
 

@@ -19,6 +19,9 @@ export function Bienvenida({ familia, pases }: PropsBienvenida) {
       <div className={styles.marco}>
         <Eucalipto className={styles.rama} />
         <div className={styles.texto}>
+          <p className={styles.nombres}>
+            {evento.novios.novia} <span className={styles.y}>&</span> {evento.novios.novio}
+          </p>
           {personalizado ? (
             <>
               {familia !== undefined ? (

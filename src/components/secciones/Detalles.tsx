@@ -23,7 +23,12 @@ function TarjetaLugar({ datos }: PropsLugar) {
       <p className={styles.lugar}>{datos.lugar}</p>
       <p className={styles.direccion}>{datos.direccion}</p>
       <div className={styles.acciones}>
-        <a className="boton" href={urlGoogleMaps(datos.mapsQuery)} target="_blank" rel="noopener noreferrer">
+        <a
+          className="boton"
+          href={datos.mapsUrl ?? urlGoogleMaps(datos.mapsQuery)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Google Maps
         </a>
         <a className="boton-secundario" href={urlWaze(datos.mapsQuery)} target="_blank" rel="noopener noreferrer">
