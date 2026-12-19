@@ -66,6 +66,11 @@ export interface Evento {
     readonly mesas: readonly MesaRegalos[]
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
+    /** Textos de la tarjeta de apoyo económico; los datos bancarios van por variables de entorno. */
+    readonly apoyo: {
+      readonly titulo: string
+      readonly texto: string
+    }
   }
   readonly confirmacion: {
     readonly fechaLimite: string
@@ -101,12 +106,14 @@ export const evento = {
   saludoGeneral: 'Con mucha alegría queremos compartir contigo uno de los días más importantes de nuestra vida.',
   ceremonia: {
     titulo: 'Ceremonia religiosa', hora: '18:00', lugar: 'Parroquia del Señor de la Misericordia',
-    direccion: 'Dirección por confirmar', mapsQuery: 'Parroquia del Señor de la Misericordia',
+    direccion: 'Av. Insurgentes Nte. 1580, Lindavista, Gustavo A. Madero, Ciudad de México',
+    mapsQuery: 'Parroquia del Señor de la Misericordia, Av. Insurgentes Nte. 1580, Lindavista, Ciudad de México',
     mapsUrl: 'https://share.google/jBqyolONIFatjjrk4',
   },
   recepcion: {
-    titulo: 'Recepción', hora: '19:30', lugar: 'Salón o jardín (por confirmar)',
-    direccion: 'Dirección por confirmar', mapsQuery: 'Ciudad de México',
+    titulo: 'Recepción', hora: '19:30', lugar: 'Salón Royal Rizzo Lindavista',
+    direccion: 'Av. Insurgentes Nte. 1970, Lindavista, Gustavo A. Madero, 07300 Ciudad de México, CDMX',
+    mapsQuery: 'Salón Royal Rizzo Lindavista, Av. Insurgentes Nte. 1970, Lindavista, 07300 Ciudad de México',
   },
   duracionHoras: 7, // para el evento de calendario
   itinerario: [
@@ -127,8 +134,12 @@ export const evento = {
       { tienda: 'Liverpool', evento: '00000000', url: 'https://mesaderegalos.liverpool.com.mx/' },
       { tienda: 'Amazon', evento: 'Lista por definir', url: 'https://www.amazon.com.mx/' },
     ],
-    lluviaDeSobres: true, // los datos bancarios llegarán del backend en la fase 4; aquí solo el texto
+    lluviaDeSobres: true, // los datos bancarios no viven aquí: se configuran por variables de entorno (docs/apoyo-economico.md)
     textoSobres: 'También habrá lluvia de sobres el día del evento.',
+    apoyo: {
+      titulo: 'Apoyo económico',
+      texto: 'Si prefieres apoyarnos con un regalo en efectivo, puedes hacerlo por depósito o transferencia a esta cuenta. ¡Gracias por tu cariño!',
+    },
   },
   confirmacion: {
     fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',
