@@ -1,17 +1,53 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { evento } from './evento'
+import { evento, type LugarEvento } from './evento'
 
 // Mismos nombres que el tipo NombreIcono de src/components/decoracion/Icono.tsx.
 const ICONOS = ['anillos', 'copas', 'corazon', 'cena', 'musica', 'ubicacion', 'calendario', 'regalo', 'reloj']
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
 const carpetaPublica = resolve(__dirname, '../../public')
 
+/** "viernes, 19 de febrero de 2027" → "viernes 19 de febrero de 2027" (sin coma, en minúsculas). */
+const normalizar = (texto: string) => texto.replaceAll(',', '').toLowerCase().trim()
+
 describe('src/config/evento.ts', () => {
   it('la fecha es ISO con zona horaria explícita y válida', () => {
     expect(evento.fecha).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/)
     expect(Number.isNaN(new Date(evento.fecha).getTime())).toBe(false)
+  })
+
+  it('datos reales de la boda: viernes 19 de febrero de 2027, 18:00 en la parroquia', () => {
+    expect(evento.fecha).toBe('2027-02-19T18:00:00-06:00')
+    expect(evento.ceremonia.hora).toBe('18:00')
+    expect(evento.ceremonia.lugar).toBe('Parroquia del Señor de la Misericordia')
+    expect(evento.ceremonia.mapsUrl).toBe('https://share.google/jBqyolONIFatjjrk4')
+    expect(evento.confirmacion.fechaLimite).toBe('2027-01-19')
+    expect(evento.novios.nombres).toBe('Leslie & Octavio')
+    expect(evento.novios.novia).toBe('Leslie Arumir Ramirez')
+    expect(evento.novios.novio).toBe('Octavio Israel Villafranco Tellez')
+  })
+
+  it('los textos de fecha coinciden con las fechas (día de la semana incluido)', () => {
+    const formato = new Intl.DateTimeFormat('es-MX', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: evento.zonaHoraria,
+    })
+    expect(normalizar(evento.fechaTexto)).toBe(normalizar(formato.format(new Date(evento.fecha))))
+    const limite = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    expect(normalizar(evento.confirmacion.fechaLimiteTexto)).toContain(
+      normalizar(limite.format(new Date(`${evento.confirmacion.fechaLimite}T12:00:00Z`))),
+    )
+  })
+
+  it('los enlaces directos de mapa (si hay) son https', () => {
+    const lugares: LugarEvento[] = [evento.ceremonia, evento.recepcion]
+    for (const lugar of lugares) {
+      if (lugar.mapsUrl !== undefined) expect(new URL(lugar.mapsUrl).protocol).toBe('https:')
+    }
   })
 
   it('la fecha límite para confirmar es anterior a la boda', () => {
