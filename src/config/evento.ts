@@ -82,11 +82,15 @@ export interface Evento {
     readonly portadaMovil: string
     readonly portadaEscritorio: string
     readonly historia: readonly string[]
+    readonly interludio: string
+    readonly galeria: readonly string[]
   }
   /** Textos alternativos de las fotos, con los nombres de los novios. */
   readonly textosFotos: {
     readonly portada: string
     readonly historia: readonly string[]
+    readonly interludio: string
+    readonly galeria: readonly string[]
   }
 }
 
@@ -153,9 +157,18 @@ export const evento = {
   fotos: {
     portadaMovil: foto('portada-movil.webp'), portadaEscritorio: foto('portada-escritorio.webp'),
     historia: [foto('historia-1.webp'), foto('historia-2.webp')],
+    interludio: foto('interludio.webp'),
+    galeria: [foto('galeria-1.webp'), foto('galeria-2.webp'), foto('galeria-3.webp'), foto('galeria-4.webp')],
   },
   textosFotos: {
     portada: 'Leslie y Octavio',
     historia: ['Leslie y Octavio junto a un muro de piedra', 'Leslie y Octavio en un jardín entre pinos'],
+    interludio: 'Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario',
+    galeria: [
+      'Leslie y Octavio abrazados frente a un bosque',
+      'Leslie y Octavio se besan mientras muestran el anillo de compromiso',
+      'Leslie y Octavio frente a frente entre muros de piedra antiguos',
+      'Leslie y Octavio se miran, apoyados en un muro de piedra',
+    ],
   },
 } as const satisfies Evento

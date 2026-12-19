@@ -37,6 +37,7 @@ describe('App', () => {
       'itinerario',
       'vestimenta',
       'mesa-de-regalos',
+      'galeria',
       'confirmacion',
     ])
     expect(container.querySelector('header')).not.toBeNull()
@@ -56,10 +57,42 @@ describe('App', () => {
     expect(historia).toEqual(evento.textosFotos.historia)
   })
 
-  it('ya no hay sección de galería', () => {
+  it('la galería muestra las 4 fotos con su texto, medidas y carga diferida', () => {
     const { container } = render(<App />)
-    expect(container.querySelector('section#galeria')).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Galería' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Galería' })).toBeInTheDocument()
+    expect(evento.textosFotos.galeria).toEqual([
+      'Leslie y Octavio abrazados frente a un bosque',
+      'Leslie y Octavio se besan mientras muestran el anillo de compromiso',
+      'Leslie y Octavio frente a frente entre muros de piedra antiguos',
+      'Leslie y Octavio se miran, apoyados en un muro de piedra',
+    ])
+    const imagenes = [...container.querySelectorAll('section#galeria img')]
+    expect(imagenes.map((img) => img.getAttribute('alt'))).toEqual(evento.textosFotos.galeria)
+    expect(imagenes.map((img) => img.getAttribute('src'))).toEqual(evento.fotos.galeria)
+    // Orden: horizontal, vertical, vertical, horizontal.
+    expect(imagenes.map((img) => [img.getAttribute('width'), img.getAttribute('height')])).toEqual([
+      ['1200', '800'],
+      ['800', '1200'],
+      ['800', '1200'],
+      ['1200', '800'],
+    ])
+    for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('entre "Código de vestimenta" y "Mesa de regalos" va una foto de los novios', () => {
+    const { container } = render(<App />)
+    expect(evento.textosFotos.interludio).toBe('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
+    const img = screen.getByAltText(evento.textosFotos.interludio)
+    expect(img).toHaveAttribute('src', evento.fotos.interludio)
+    expect(img).toHaveAttribute('width', '639')
+    expect(img).toHaveAttribute('height', '426')
+    expect(img).toHaveAttribute('loading', 'lazy')
+    const vestimenta = container.querySelector('section#vestimenta') as Element
+    const regalos = container.querySelector('section#mesa-de-regalos') as Element
+    expect(vestimenta.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(regalos.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    // Va entre las dos secciones, no dentro de ninguna.
+    expect(vestimenta.contains(img) || regalos.contains(img)).toBe(false)
   })
 
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
@@ -74,8 +107,8 @@ describe('App', () => {
   it('todas las imágenes tienen texto alternativo y medidas para evitar saltos', () => {
     const { container } = render(<App />)
     const imagenes = [...container.querySelectorAll('img')]
-    // Pocas fotos: la portada y las dos de "Nuestra historia".
-    expect(imagenes).toHaveLength(3)
+    // La portada, las dos de "Nuestra historia", la de antes de "Mesa de regalos" y las cuatro de la galería.
+    expect(imagenes).toHaveLength(8)
     for (const img of imagenes) {
       expect(img.getAttribute('alt')?.trim(), img.src).toBeTruthy()
       expect(img.getAttribute('width'), img.src).toBeTruthy()

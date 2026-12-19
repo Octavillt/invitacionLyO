@@ -1,0 +1,80 @@
+/* Celular: horizontal a lo ancho, dos verticales lado a lado, horizontal a lo ancho. */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.foto {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radio) / 2);
+  background-color: var(--gris-claro);
+  box-shadow: var(--sombra);
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.horizontal {
+  grid-column: 1 / -1;
+  aspect-ratio: 3 / 2;
+}
+
+.vertical {
+  aspect-ratio: 2 / 3;
+}
+
+/* Escritorio: vertical | dos horizontales apiladas | vertical. */
+@media (min-width: 768px) {
+  .galeria {
+    grid-template-columns: 1fr 1.1fr 1fr;
+    grid-template-areas:
+      'v1 h1 v2'
+      'v1 h2 v2';
+    gap: 1rem;
+  }
+
+  .foto:nth-child(1) { grid-area: h1; }
+  .foto:nth-child(2) { grid-area: v1; }
+  .foto:nth-child(3) { grid-area: v2; }
+  .foto:nth-child(4) { grid-area: h2; }
+
+  /* Las verticales toman la altura de las dos horizontales apiladas. */
+  .vertical {
+    aspect-ratio: auto;
+  }
+
+  .vertical img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .foto:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* En pantallas anchas la galería se abre a 960 px, más que el texto (720 px). */
+@media (min-width: 1024px) {
+  .galeria {
+    width: 60rem;
+    margin-inline: calc((100% - 60rem) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto img {
+    transition: none;
+  }
+
+  .foto:hover img {
+    transform: none;
+  }
+}
