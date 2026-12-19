@@ -7,7 +7,7 @@ import { ProveedorInvitacion } from '../ProveedorInvitacion'
 import { Bienvenida } from './Bienvenida'
 
 const api = crearApiFalsa()
-beforeAll(() => api.servidor.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => api.servidor.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => api.reiniciar())
 afterEach(() => {
   cleanup()

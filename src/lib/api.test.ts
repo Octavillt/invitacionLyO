@@ -4,7 +4,7 @@ import { CODIGO, crearApiFalsa, FECHA_RESPUESTA, invitacionDePrueba, URL_API } f
 import { clienteApi, crearClienteApi, ErrorDeApi, type DatosRespuesta } from './api'
 
 const api = crearApiFalsa()
-beforeAll(() => api.servidor.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => api.servidor.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => api.reiniciar())
 afterEach(() => api.servidor.resetHandlers())
 afterAll(() => api.servidor.close())

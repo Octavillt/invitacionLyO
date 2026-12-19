@@ -8,7 +8,7 @@ import { Bienvenida } from './Bienvenida'
 import { Confirmacion } from './Confirmacion'
 
 const api = crearApiFalsa()
-beforeAll(() => api.servidor.listen({ onUnhandledRequest: 'error' }))
+beforeAll(() => api.servidor.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => api.reiniciar())
 afterEach(() => {
   cleanup()
