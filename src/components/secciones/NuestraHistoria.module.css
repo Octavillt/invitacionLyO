@@ -1,0 +1,64 @@
+.cita p {
+  max-width: 36rem;
+  margin-inline: auto;
+  font-family: var(--fuente-titulo);
+  font-style: italic;
+  font-size: clamp(1.25rem, 4.5vw, 1.7rem);
+  line-height: 1.5;
+  color: var(--azul-profundo);
+}
+
+.autor {
+  display: block;
+  margin-top: 0.9rem;
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--carbon);
+}
+
+.parrafos {
+  max-width: 38rem;
+  margin: 2.25rem auto;
+}
+
+.parrafos p + p {
+  margin-top: 1rem;
+}
+
+.fotos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.marco {
+  width: min(280px, 70vw);
+  padding: 0.6rem;
+  background-color: #fff;
+  box-shadow: var(--sombra);
+}
+
+.marco img {
+  width: 100%;
+  height: auto;
+}
+
+/* En escritorio las fotos van lado a lado, ligeramente rotadas. */
+@media (min-width: 640px) {
+  .fotos {
+    flex-direction: row;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+
+  .marco:first-child {
+    transform: rotate(-2deg);
+  }
+
+  .marco:last-child {
+    transform: rotate(2deg);
+  }
+}

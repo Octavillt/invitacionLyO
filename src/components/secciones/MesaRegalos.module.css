@@ -1,0 +1,58 @@
+.texto {
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.tarjetas {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1.5rem;
+  border: 1px solid var(--gris-claro);
+  border-radius: var(--radio);
+  background-color: #fff;
+  box-shadow: var(--sombra);
+}
+
+/* Ícono decorativo: el champán nunca se usa como color de texto. */
+.icono {
+  color: var(--champana);
+}
+
+.tienda {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.numeroEvento {
+  font-size: 0.9rem;
+}
+
+.sobres {
+  max-width: 30rem;
+  margin: 2.25rem auto 0;
+  padding: 1.75rem 1.5rem;
+  border: 1px dashed var(--champana);
+  border-radius: var(--radio);
+}
+
+.tituloSobres {
+  margin-bottom: 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .tarjetas {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+}
