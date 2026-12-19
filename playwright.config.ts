@@ -18,6 +18,8 @@ export default defineConfig({
       VITE_APOYO_BANCO: 'Banco de Ejemplo',
       VITE_APOYO_TITULAR: 'Titular de Ejemplo',
       VITE_APOYO_CLABE: '002180000000000000',
+      // API de confirmaciones FICTICIA: las pruebas la simulan con page.route (e2e/confirmacion.spec.ts).
+      VITE_API_URL: 'https://api.prueba.invalid/exec',
     },
   },
   projects: [
