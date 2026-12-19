@@ -8,6 +8,7 @@ const SECCIONES = [
   'itinerario',
   'vestimenta',
   'mesa-de-regalos',
+  'galeria',
   'confirmacion',
 ]
 
@@ -74,7 +75,7 @@ test.describe('invitación', () => {
     await recorrer(page)
     const imagenes = page.locator('img')
     const total = await imagenes.count()
-    expect(total).toBe(3)
+    expect(total).toBe(7)
     for (let i = 0; i < total; i++) {
       const img = imagenes.nth(i)
       await img.scrollIntoViewIfNeeded()
@@ -83,6 +84,42 @@ test.describe('invitación', () => {
           message: (await img.getAttribute('src')) ?? '',
         })
         .toBe(true)
+    }
+  })
+
+  test('galería: acomodo en celular y en escritorio', async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const fotos = page.locator('section#galeria figure')
+    await expect(fotos).toHaveCount(4)
+    await fotos.first().scrollIntoViewIfNeeded()
+    const [h1, v1, v2, h2] = await fotos.evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { x: r.x, y: r.y, w: r.width, h: r.height }
+      }),
+    )
+    const cerca = (a: number, b: number, tolerancia = 2) => Math.abs(a - b) <= tolerancia
+    if (isMobile) {
+      // Horizontal a lo ancho, las dos verticales lado a lado y otra horizontal a lo ancho.
+      expect(cerca(h1.w, h2.w)).toBe(true)
+      expect(h1.y + h1.h).toBeLessThanOrEqual(v1.y + 1)
+      expect(cerca(v1.y, v2.y)).toBe(true)
+      expect(v1.x + v1.w).toBeLessThanOrEqual(v2.x + 1)
+      expect(v1.y + v1.h).toBeLessThanOrEqual(h2.y + 1)
+      expect(cerca(h1.w / h1.h, 1.5, 0.02)).toBe(true)
+      expect(cerca(v1.h / v1.w, 1.5, 0.02)).toBe(true)
+    } else {
+      // Escritorio: vertical | dos horizontales apiladas | vertical, todas con la misma altura total.
+      expect(v1.x + v1.w).toBeLessThanOrEqual(h1.x + 1)
+      expect(h1.x + h1.w).toBeLessThanOrEqual(v2.x + 1)
+      expect(cerca(h1.x, h2.x)).toBe(true)
+      expect(h1.y + h1.h).toBeLessThanOrEqual(h2.y + 1)
+      expect(cerca(v1.y, h1.y)).toBe(true)
+      expect(cerca(v1.y + v1.h, h2.y + h2.h)).toBe(true)
+      expect(cerca(v2.y, v1.y) && cerca(v2.h, v1.h)).toBe(true)
+      // En pantallas anchas la galería usa más espacio que el texto (hasta 960 px).
+      expect(v2.x + v2.w - v1.x).toBeGreaterThan(900)
     }
   })
 
