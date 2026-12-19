@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evento } from '../config/evento'
 import { descargarIcs, generarIcs, resumenEvento, urlGoogleCalendar } from './calendario'
 
-// 2027-06-12 17:00 en el centro de México (UTC-6) = 23:00 UTC; dura 7 horas.
-const INICIO_UTC = '20270612T230000Z'
-const FIN_UTC = '20270613T060000Z'
+// 2027-02-19 18:00 en el centro de México (UTC-6) = 00:00 UTC del día 20; dura 7 horas.
+const INICIO_UTC = '20270220T000000Z'
+const FIN_UTC = '20270220T070000Z'
 
 const octetos = (texto: string) => new TextEncoder().encode(texto).length
 
@@ -39,13 +39,15 @@ describe('generarIcs', () => {
   it('incluye inicio, fin, resumen, UID y DTSTAMP', () => {
     expect(desdoblado).toContain(`\r\nDTSTART:${INICIO_UTC}\r\n`)
     expect(desdoblado).toContain(`\r\nDTEND:${FIN_UTC}\r\n`)
-    expect(desdoblado).toContain('\r\nSUMMARY:Boda L & O\r\n')
+    expect(desdoblado).toContain('\r\nSUMMARY:Boda Leslie & Octavio\r\n')
     expect(desdoblado).toMatch(/\r\nUID:[^\r\n]+\r\n/)
     expect(desdoblado).toMatch(/\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/)
   })
 
-  it('escapa las comas del lugar', () => {
-    expect(desdoblado).toContain('LOCATION:Parroquia (por definir)\\, Dirección por definir\\, Ciudad de México')
+  it('el lugar es la ceremonia y sus comas van escapadas', () => {
+    const lugar = /\r\nLOCATION:([^\r\n]*)\r\n/.exec(desdoblado)?.[1] ?? ''
+    expect(lugar.startsWith('Parroquia del Señor de la Misericordia')).toBe(true)
+    expect(lugar).not.toMatch(/(^|[^\\]),/)
   })
 
   it('ninguna línea física pasa de 75 octetos (los acentos ocupan 2 octetos en UTF-8)', () => {

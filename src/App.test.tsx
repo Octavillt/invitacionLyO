@@ -8,10 +8,22 @@ describe('App', () => {
     cleanup()
   })
 
-  it('muestra el monograma de los novios como único título principal', () => {
+  it('muestra los nombres de los novios como único título principal', () => {
     render(<App />)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1, name: evento.novios.monograma })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Leslie & Octavio' })).toBeInTheDocument()
+  })
+
+  it('presenta los nombres completos de los novios en la bienvenida', () => {
+    render(<App />)
+    const bienvenida = document.querySelector('section#bienvenida') as HTMLElement
+    expect(bienvenida).toHaveTextContent(evento.novios.novia)
+    expect(bienvenida).toHaveTextContent(evento.novios.novio)
+  })
+
+  it('el monograma sigue en el pie', () => {
+    render(<App />)
+    expect(document.querySelector('footer')).toHaveTextContent(evento.novios.monograma)
   })
 
   it('presenta las secciones en el orden del plan', () => {

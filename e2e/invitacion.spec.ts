@@ -41,9 +41,9 @@ test.describe('invitación', () => {
 
   test('la portada muestra el monograma, el titular y la fecha', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { level: 1, name: 'L & O' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Leslie & Octavio' })).toBeVisible()
     await expect(page.getByText('¡Nos casamos!')).toBeVisible()
-    await expect(page.getByText('Sábado 12 de junio de 2027').first()).toBeVisible()
+    await expect(page.getByText('Viernes 19 de febrero de 2027').first()).toBeVisible()
   })
 
   test('todas las secciones aparecen al hacer scroll', async ({ page }) => {

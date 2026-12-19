@@ -38,11 +38,11 @@
   text-transform: uppercase;
 }
 
-.monograma {
+.nombres {
   font-family: var(--fuente-script);
   font-weight: 400;
-  font-size: clamp(4rem, 18vw, 8rem);
-  line-height: 1.15;
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  line-height: 1.1;
   color: #fff;
 }
 
