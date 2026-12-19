@@ -141,6 +141,17 @@ test.describe('invitación', () => {
     expect(respuesta.headers()['content-type']).toContain('image/jpeg')
   })
 
+  test('apoyo económico: muestra la CLABE y la copia al portapapeles', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/')
+    const seccion = page.locator('section#mesa-de-regalos')
+    await expect(seccion.getByRole('heading', { level: 3, name: 'Apoyo económico' })).toBeVisible()
+    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeVisible()
+    await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
+    await expect(seccion.getByRole('status')).toHaveText(/CLABE copiada/)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('002180000000000000')
+  })
+
   test('el panel privado existe como página estática', async ({ page }) => {
     const respuesta = await page.goto('/panel/')
     expect(respuesta?.status()).toBe(200)

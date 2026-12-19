@@ -13,6 +13,12 @@ export default defineConfig({
     command: 'pnpm build && pnpm preview --port 4173 --strictPort',
     url: URL_LOCAL,
     reuseExistingServer: !process.env.CI,
+    // Datos bancarios FICTICIOS solo para probar la tarjeta de apoyo económico.
+    env: {
+      VITE_APOYO_BANCO: 'Banco de Ejemplo',
+      VITE_APOYO_TITULAR: 'Titular de Ejemplo',
+      VITE_APOYO_CLABE: '002180000000000000',
+    },
   },
   projects: [
     {
