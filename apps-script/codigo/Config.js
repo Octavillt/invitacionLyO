@@ -1,0 +1,52 @@
+/**
+ * Configuración fija (no secreta) del servidor de confirmaciones.
+ * Lo privado va en Propiedades del script: CORREOS_NOVIOS, WHATSAPP_NOVIOS y URL_SITIO
+ * (ver docs/configuracion-backend.md).
+ * Todo se declara con `var` para compartirlo entre archivos de Apps Script.
+ */
+var HOJA_INVITADOS = 'Invitados'
+var HOJA_RESPUESTAS = 'Respuestas'
+var HOJA_AVISOS = 'Avisos'
+
+/** Columnas de "Invitados" (1 = A). Coinciden con docs/plantilla-invitados.xlsx: no cambiarlas. */
+var COLUMNAS = {
+  nombre: 1,
+  pases: 2,
+  telefono: 3,
+  correo: 4,
+  grupo: 5,
+  enviada: 6,
+  notas: 7,
+  codigo: 8,
+  link: 9,
+  whatsapp: 10,
+  estado: 11,
+  asistentes: 12,
+  nombres: 13,
+  restricciones: 14,
+  mensaje: 15,
+  fecha: 16,
+}
+var TOTAL_COLUMNAS = 16
+
+var ENCABEZADOS_AVISOS = ['Fecha', 'Canal', 'Destino', 'Asunto', 'Texto', 'Estado', 'Intentos', 'Último error']
+
+var ESTADOS = { pendiente: 'Pendiente', confirmado: 'Confirmado', noAsiste: 'No asiste' }
+
+/** Hasta este momento se puede confirmar o cambiar la respuesta (hora del centro de México, UTC−6). */
+var FECHA_LIMITE = new Date('2027-01-19T23:59:59-06:00')
+var FECHA_LIMITE_TEXTO = '19 de enero'
+var FECHA_BODA_TEXTO = '19 de febrero de 2027'
+
+/** Código personal: 8 caracteres sin los que se confunden (0/O, 1/I). Igual que src/lib/codigo.ts. */
+var ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+var FORMATO_CODIGO = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/
+
+/** Mismos límites que el formulario del sitio (src/lib/validacion.ts). */
+var LIMITES = { nombre: 80, restricciones: 300, mensaje: 500 }
+var MAX_PASES = 20
+
+var MAX_INTENTOS_AVISO = 5
+var MINUTOS_REINTENTO = 15
+var URL_CALLMEBOT = 'https://api.callmebot.com/whatsapp.php'
+var REMITENTE = 'Invitación Leslie & Octavio'

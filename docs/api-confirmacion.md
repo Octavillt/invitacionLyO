@@ -61,4 +61,6 @@ Respuesta correcta: `{ "ok": true, "estado": "confirmado", "fecha": "2026-12-20T
 
 Errores: `codigo_invalido`, `fuera_de_plazo` (después del 19 de enero de 2027), `excede_pases`, `datos_invalidos`, `error_servidor`.
 
-Efectos en la hoja: actualiza las columnas K–P de "Invitados", agrega una fila en "Respuestas" (Tipo `Nueva` o `Cambio`) y avisa a los novios por correo y WhatsApp. Un invitado puede cambiar su respuesta mientras `abierta` sea `true`.
+Efectos en la hoja: actualiza las columnas K–P de "Invitados" (los nombres de asistentes se guardan uno por línea en la columna M) y agrega una fila en "Respuestas" (Tipo `Nueva` o `Cambio`). Además avisa a los novios por correo y WhatsApp: cada aviso se anota en la hoja "Avisos" (se crea sola la primera vez) y los que fallan se reintentan cada 15 minutos, hasta 5 veces. Un invitado puede cambiar su respuesta mientras `abierta` sea `true`.
+
+El código del servidor vive en `apps-script/codigo/`, con sus pruebas en `apps-script/pruebas/`; cómo instalarlo y configurarlo está en `docs/configuracion-backend.md`.
