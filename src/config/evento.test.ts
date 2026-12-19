@@ -28,6 +28,24 @@ describe('src/config/evento.ts', () => {
     expect(evento.novios.novio).toBe('Octavio Israel Villafranco Tellez')
   })
 
+  it('direcciones reales de la ceremonia y la recepción en Lindavista, CDMX', () => {
+    expect(evento.ceremonia.direccion).toBe('Av. Insurgentes Nte. 1580, Lindavista, Gustavo A. Madero, Ciudad de México')
+    expect(evento.recepcion.lugar).toBe('Salón Royal Rizzo Lindavista')
+    expect(evento.recepcion.direccion).toBe(
+      'Av. Insurgentes Nte. 1970, Lindavista, Gustavo A. Madero, 07300 Ciudad de México, CDMX',
+    )
+    // Waze y Google Maps buscan con el nombre y la dirección, para no caer en otro lugar del mismo nombre.
+    expect(evento.ceremonia.mapsQuery).toContain('Insurgentes Nte. 1580')
+    expect(evento.recepcion.mapsQuery).toContain('Royal Rizzo')
+    expect(evento.recepcion.mapsQuery).toContain('Insurgentes Nte. 1970')
+  })
+
+  it('el apoyo económico tiene título y texto (los datos bancarios no viven aquí)', () => {
+    expect(evento.mesaRegalos.apoyo.titulo).toBe('Apoyo económico')
+    expect(evento.mesaRegalos.apoyo.texto.trim()).not.toBe('')
+    expect(JSON.stringify(evento)).not.toMatch(/\d{16,18}/)
+  })
+
   it('los textos de fecha coinciden con las fechas (día de la semana incluido)', () => {
     const formato = new Intl.DateTimeFormat('es-MX', {
       weekday: 'long',

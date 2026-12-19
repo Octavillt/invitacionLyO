@@ -83,6 +83,11 @@ describe('App', () => {
     }
   })
 
+  it('sin variables de datos bancarios no muestra el apoyo económico', () => {
+    render(<App />)
+    expect(screen.queryByRole('heading', { name: 'Apoyo económico' })).not.toBeInTheDocument()
+  })
+
   it('sin contactos de WhatsApp no muestra enlaces a wa.me', () => {
     const { container } = render(<App />)
     expect(evento.contactoWhatsApp).toHaveLength(0)
