@@ -12,6 +12,53 @@ const SECCIONES = [
   'confirmacion',
 ]
 
+interface Caja {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Luminancia relativa promedio (fórmula WCAG) de una captura de la pantalla: en la parte de arriba
+ * (45 % del alto, donde van las caras) y en la caja del texto de la portada.
+ */
+async function medirPortada(page: Page, captura: Buffer, caja: Caja) {
+  return page.evaluate(
+    async ({ b64, caja }) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${b64}`
+      await img.decode()
+      const lienzo = document.createElement('canvas')
+      lienzo.width = img.width
+      lienzo.height = img.height
+      const ctx = lienzo.getContext('2d')
+      if (!ctx) throw new Error('sin canvas 2d')
+      ctx.drawImage(img, 0, 0)
+      const escala = img.width / window.innerWidth
+      const lineal = (v: number) => {
+        const c = v / 255
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      }
+      const promedio = (x: number, y: number, w: number, h: number) => {
+        const d = ctx.getImageData(Math.round(x * escala), Math.round(y * escala), Math.round(w * escala), Math.round(h * escala)).data
+        let suma = 0
+        let n = 0
+        for (let i = 0; i + 2 < d.length; i += 16) {
+          suma += 0.2126 * lineal(d[i] ?? 0) + 0.7152 * lineal(d[i + 1] ?? 0) + 0.0722 * lineal(d[i + 2] ?? 0)
+          n++
+        }
+        return suma / n
+      }
+      return {
+        arriba: promedio(0, 0, window.innerWidth, window.innerHeight * 0.45),
+        texto: promedio(caja.x, caja.y, caja.w, caja.h),
+      }
+    },
+    { b64: captura.toString('base64'), caja },
+  )
+}
+
 /** Recorre la página hasta el final para disparar apariciones y fotos diferidas. */
 async function recorrer(page: Page) {
   await page.evaluate(async () => {
@@ -129,6 +176,31 @@ test.describe('invitación', () => {
     await expect.poll(() => portada.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain(
       isMobile ? 'portada-movil.webp' : 'portada-escritorio.webp',
     )
+  })
+
+  test('portada: el velo no opaca la foto y el texto sigue legible', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.waitForFunction(() => {
+      const img = document.querySelector<HTMLImageElement>('header img')
+      return !!img && img.complete && img.naturalWidth > 0
+    })
+    // El texto lleva una sombra suave para leerse sobre cualquier parte de la foto.
+    await expect.poll(() => page.locator('header h1').evaluate((el) => getComputedStyle(el).textShadow)).not.toBe('none')
+    const caja = await page.locator('header h1').evaluate((h1) => {
+      const r = (h1.parentElement ?? h1).getBoundingClientRect()
+      return { x: r.x, y: r.y, w: r.width, h: r.height }
+    })
+    // Solo se mide el fondo: se oculta el texto.
+    await page.addStyleTag({ content: 'header [class*="contenido"], header [class*="desliza"] { visibility: hidden !important }' })
+    const sinVelo = await page.addStyleTag({ content: 'header [class*="velo"] { display: none !important }' })
+    const fotoSola = await medirPortada(page, await page.screenshot(), caja)
+    await sinVelo.evaluate((nodo) => (nodo as Element).remove())
+    const conVelo = await medirPortada(page, await page.screenshot(), caja)
+    // Arriba (caras y paisaje) el velo casi no oscurece la foto.
+    expect(conVelo.arriba / fotoSola.arriba).toBeGreaterThanOrEqual(0.95)
+    // Detrás del texto blanco el contraste promedio es de al menos 3.4:1.
+    expect(1.05 / (conVelo.texto + 0.05)).toBeGreaterThanOrEqual(3.4)
   })
 
   test('las fuentes de la invitación se cargan', async ({ page }) => {
