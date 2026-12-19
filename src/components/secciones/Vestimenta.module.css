@@ -1,0 +1,27 @@
+.codigo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.4rem, 9vw, 3.4rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--azul-profundo);
+}
+
+.descripcion {
+  max-width: 34rem;
+  margin: 1.1rem auto 2rem;
+}
+
+.muestras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.muestra {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--marfil);
+  border-radius: 50%;
+  box-shadow: var(--sombra);
+}
