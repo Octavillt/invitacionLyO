@@ -1,0 +1,34 @@
+.seccion {
+  position: relative;
+  overflow-x: clip;
+  padding-block: var(--espacio-seccion);
+  padding-inline: 1.25rem;
+}
+
+.marfil {
+  background-color: var(--marfil);
+}
+
+.cielo {
+  background-color: var(--cielo-muy-claro);
+}
+
+.gris {
+  background-color: var(--gris-fondo);
+}
+
+.contenido {
+  max-width: var(--ancho-contenido);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.titulo {
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  letter-spacing: 0.02em;
+}
+
+.separador {
+  display: block;
+  margin: 0.75rem auto 2.25rem;
+}
