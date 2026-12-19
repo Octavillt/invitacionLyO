@@ -1,0 +1,83 @@
+/* Tarjeta de apoyo económico: el mismo aire que las tarjetas de las mesas,
+   con un borde fino de champán para distinguirlas. */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 30rem;
+  margin: 2.25rem auto 0;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border: 1px solid var(--champana);
+  border-radius: var(--radio);
+  background-color: #fff;
+  box-shadow: var(--sombra);
+}
+
+/* Ícono decorativo: el champán nunca se usa como color de texto. */
+.icono {
+  color: var(--champana);
+}
+
+.titulo {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.texto {
+  max-width: 24rem;
+}
+
+.datos {
+  width: 100%;
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.45rem;
+}
+
+.fila + .fila {
+  border-top: 1px solid var(--gris-claro);
+}
+
+.etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--azul-profundo);
+}
+
+.valor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0;
+}
+
+/* Números agrupados de 4 en 4: dígitos parejos y un poco de aire entre grupos. */
+.numero {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+/* Botón "Copiar" más pequeño que los botones grandes de la invitación. */
+.datos .copiar {
+  min-height: 36px;
+  padding: 0.35rem 1rem;
+  font-size: 0.75rem;
+}
+
+/* Aviso "… copiada": siempre en el DOM para que el lector de pantalla lo escuche. */
+.aviso {
+  min-height: 1.45em;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--azul-profundo);
+}
