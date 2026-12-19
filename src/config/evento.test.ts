@@ -106,10 +106,10 @@ describe('src/config/evento.ts', () => {
   })
 
   it('cada foto configurada existe en public/fotos', () => {
-    const { portadaMovil, portadaEscritorio, historia, galeria } = evento.fotos
-    expect(Object.keys(evento.fotos).sort()).toEqual(['galeria', 'historia', 'portadaEscritorio', 'portadaMovil'])
-    const rutas = [portadaMovil, portadaEscritorio, ...historia, ...galeria]
-    expect(rutas).toHaveLength(8)
+    const { portadaMovil, portadaEscritorio, historia, interludio, galeria } = evento.fotos
+    expect(Object.keys(evento.fotos).sort()).toEqual(['galeria', 'historia', 'interludio', 'portadaEscritorio', 'portadaMovil'])
+    const rutas = [portadaMovil, portadaEscritorio, ...historia, interludio, ...galeria]
+    expect(rutas).toHaveLength(9)
     for (const ruta of rutas) {
       expect(ruta.startsWith(`${import.meta.env.BASE_URL}fotos/`)).toBe(true)
       expect(existsSync(resolve(carpetaPublica, ruta.slice(import.meta.env.BASE_URL.length))), ruta).toBe(true)
