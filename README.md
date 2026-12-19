@@ -41,6 +41,10 @@ Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue la
 
 La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos bancarios de los novios con botones de copiar. Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
 
+## API de confirmaciones
+
+**`VITE_API_URL`**: URL de la aplicación web de Apps Script, termina en `/exec`; sin ella el sitio funciona pero no se puede confirmar. Ver **`docs/api-confirmacion.md`**.
+
 ## Hoja de cálculo de invitados
 
 **`docs/plantilla-invitados.xlsx`** es la plantilla que los novios subirán a Google Sheets y llenarán con su lista de invitados (una fila por invitación; las columnas H a P y las hojas "Respuestas" y "Resumen" las llena el sistema). El uso y cada columna se explican en **`docs/hoja-invitados.md`**; para regenerar el archivo tras cambiar `scripts/generar-plantilla-invitados.mjs`, usa `pnpm plantilla`. El repo es público: la plantilla va sin datos de personas.

@@ -16,11 +16,145 @@
   flex-shrink: 0;
 }
 
+/* Recuadro de avisos, formulario y resúmenes; los avisos cortos quedan centrados. */
 .recuadro {
-  max-width: 30rem;
+  max-width: 32rem;
   margin: 2rem auto 0;
   padding: 1.75rem 1.5rem;
   border-radius: var(--radio);
   background-color: var(--marfil);
   box-shadow: var(--sombra);
+}
+
+/* El formulario y los resúmenes se leen de izquierda a derecha, como un formulario de papel. */
+.izquierda {
+  text-align: left;
+}
+
+/* En celular el recuadro respira menos para dejar sitio a los campos. */
+@media (max-width: 480px) {
+  .recuadro {
+    padding: 1.25rem;
+  }
+}
+
+/* Cada campo: etiqueta arriba y control a lo ancho. */
+.campo {
+  margin-bottom: 1.1rem;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+  color: var(--azul-profundo);
+}
+
+.campo select,
+.campo textarea,
+.campo input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #9aa7b4;
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+.campo select:focus-visible,
+.campo textarea:focus-visible,
+.campo input[type='text']:focus-visible {
+  outline: 2px solid var(--azul-profundo);
+  outline-offset: 2px;
+}
+
+.campo [aria-invalid='true'] {
+  border-color: #a1262b;
+}
+
+/* El grupo de radios "¿Podrán acompañarnos?", sin el borde típico del fieldset. */
+.grupo {
+  margin: 0 0 1.1rem;
+  border: 0;
+  padding: 0;
+}
+
+.grupo legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 500;
+  color: var(--azul-profundo);
+}
+
+/* Opciones en columna en celular y en fila a partir de 480px. */
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid #9aa7b4;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.opcion input[type='radio'] {
+  accent-color: var(--azul-profundo);
+}
+
+@media (min-width: 480px) {
+  .opciones {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+/* Errores de campo y de envío: rojo oscuro con contraste AA sobre marfil. */
+.error,
+.errorEnvio {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: #a1262b;
+}
+
+.errorEnvio {
+  margin-bottom: 1.1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background-color: #fbeaea;
+}
+
+/* Botones del formulario y del resumen, en fila y con espacio para doblar. */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* Resumen de una respuesta guardada. */
+.resumen p + p {
+  margin-top: 0.5rem;
+}
+
+.tituloResumen {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* El título recibe el foco de forma programada (no con el teclado), para anunciar el cambio de vista. */
+.tituloResumen:focus {
+  outline: none;
+}
+
+.plazo {
+  margin-bottom: 1rem;
+  font-weight: 500;
+  color: var(--azul-profundo);
 }
