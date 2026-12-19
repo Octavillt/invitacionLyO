@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { evento, type LugarEvento } from './evento'
@@ -106,13 +106,19 @@ describe('src/config/evento.ts', () => {
   })
 
   it('cada foto configurada existe en public/fotos', () => {
-    const { portadaMovil, portadaEscritorio, historia, galeria } = evento.fotos
-    const rutas = [portadaMovil, portadaEscritorio, ...historia, ...galeria]
-    expect(rutas).toHaveLength(10)
+    const { portadaMovil, portadaEscritorio, historia } = evento.fotos
+    expect(Object.keys(evento.fotos).sort()).toEqual(['historia', 'portadaEscritorio', 'portadaMovil'])
+    const rutas = [portadaMovil, portadaEscritorio, ...historia]
+    expect(rutas).toHaveLength(4)
     for (const ruta of rutas) {
       expect(ruta.startsWith(`${import.meta.env.BASE_URL}fotos/`)).toBe(true)
       expect(existsSync(resolve(carpetaPublica, ruta.slice(import.meta.env.BASE_URL.length))), ruta).toBe(true)
     }
     expect(existsSync(resolve(carpetaPublica, 'fotos/vista-previa.jpg'))).toBe(true)
+  })
+
+  it('no quedan fotos de galería sin usar en public/fotos', () => {
+    const sobrantes = readdirSync(resolve(carpetaPublica, 'fotos')).filter((archivo) => archivo.startsWith('galeria'))
+    expect(sobrantes).toEqual([])
   })
 })

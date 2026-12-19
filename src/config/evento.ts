@@ -82,7 +82,6 @@ export interface Evento {
     readonly portadaMovil: string
     readonly portadaEscritorio: string
     readonly historia: readonly string[]
-    readonly galeria: readonly string[]
   }
 }
 
@@ -149,6 +148,5 @@ export const evento = {
   fotos: {
     portadaMovil: foto('portada-movil.webp'), portadaEscritorio: foto('portada-escritorio.webp'),
     historia: [foto('historia-1.webp'), foto('historia-2.webp')],
-    galeria: [1, 2, 3, 4, 5, 6].map((n) => foto(`galeria-${n}.webp`)),
   },
 } as const satisfies Evento

@@ -37,12 +37,17 @@ describe('App', () => {
       'itinerario',
       'vestimenta',
       'mesa-de-regalos',
-      'galeria',
       'confirmacion',
     ])
     expect(container.querySelector('header')).not.toBeNull()
     expect(container.querySelector('main')).not.toBeNull()
     expect(container.querySelector('footer')).not.toBeNull()
+  })
+
+  it('ya no hay sección de galería', () => {
+    const { container } = render(<App />)
+    expect(container.querySelector('section#galeria')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Galería' })).not.toBeInTheDocument()
   })
 
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
@@ -57,7 +62,8 @@ describe('App', () => {
   it('todas las imágenes tienen texto alternativo y medidas para evitar saltos', () => {
     const { container } = render(<App />)
     const imagenes = [...container.querySelectorAll('img')]
-    expect(imagenes.length).toBeGreaterThanOrEqual(9)
+    // Pocas fotos: la portada y las dos de "Nuestra historia".
+    expect(imagenes).toHaveLength(3)
     for (const img of imagenes) {
       expect(img.getAttribute('alt')?.trim(), img.src).toBeTruthy()
       expect(img.getAttribute('width'), img.src).toBeTruthy()

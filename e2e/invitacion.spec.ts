@@ -8,7 +8,6 @@ const SECCIONES = [
   'itinerario',
   'vestimenta',
   'mesa-de-regalos',
-  'galeria',
   'confirmacion',
 ]
 
@@ -60,7 +59,7 @@ test.describe('invitación', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     // Sin hacer scroll: una sección lejana ya debe tener opacidad completa.
-    await expect(page.locator('section#galeria')).toHaveCSS('opacity', '1')
+    await expect(page.locator('section#mesa-de-regalos')).toHaveCSS('opacity', '1')
   })
 
   test('no hay scroll horizontal', async ({ page }) => {
@@ -75,7 +74,7 @@ test.describe('invitación', () => {
     await recorrer(page)
     const imagenes = page.locator('img')
     const total = await imagenes.count()
-    expect(total).toBeGreaterThanOrEqual(9)
+    expect(total).toBe(3)
     for (let i = 0; i < total; i++) {
       const img = imagenes.nth(i)
       await img.scrollIntoViewIfNeeded()
