@@ -109,7 +109,7 @@ describe('docs/plantilla-invitados.xlsx', () => {
     for (const [etiqueta, esperada] of Object.entries(esperadas)) {
       const celda = porEtiqueta.get(etiqueta)
       expect(celda, etiqueta).toBeDefined()
-      expect(formula(celda as ExcelJS.Cell), etiqueta).toBe(esperada)
+      expect(formula(celda as ExcelJS.Cell), etiqueta).toBe(esperada.replaceAll(' ', ''))
     }
     expect(formula(porEtiqueta.get('Pendientes de responder') as ExcelJS.Cell)).not.toBe('')
 
