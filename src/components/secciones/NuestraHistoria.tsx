@@ -20,7 +20,7 @@ export function NuestraHistoria() {
           <figure key={src} className={styles.marco}>
             <img
               src={src}
-              alt={`Fotografía de los novios ${indice + 1}`}
+              alt={evento.textosFotos.historia[indice]}
               width={900}
               height={1200}
               loading="lazy"
