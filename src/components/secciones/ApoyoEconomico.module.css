@@ -74,10 +74,26 @@
   font-size: 0.75rem;
 }
 
-/* Aviso "… copiada": siempre en el DOM para que el lector de pantalla lo escuche. */
+/* Aviso "… copiada": siempre en el DOM para que el lector de pantalla lo
+   escuche, pero reservando solo una línea de texto pequeño. */
 .aviso {
-  min-height: 1.45em;
-  margin-top: 0.5rem;
+  min-height: 1.2em;
+  margin-top: 0.25rem;
   font-size: 0.85rem;
   color: var(--azul-profundo);
+}
+
+/* En pantallas de hasta 480 px, toda fila de número apila la etiqueta, el
+   número en su propia línea y el botón "Copiar" debajo, todo a la izquierda;
+   en anchos mayores número y botón comparten línea, como siempre. */
+@media (max-width: 480px) {
+  .fila:has(.numero) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fila:has(.numero) .valor {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
