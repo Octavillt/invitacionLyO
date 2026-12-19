@@ -1,6 +1,6 @@
 # Fotos de la invitación
 
-Las fotos de `public/fotos/` son las de los novios (Leslie y Octavio), ya optimizadas para web y **sin metadatos**: no contienen ubicación ni datos de la cámara. Los originales no están en el repo.
+Las fotos de `public/fotos/` son las de los novios (Leslie y Octavio), ya optimizadas para web y **sin metadatos**: no contienen ubicación ni datos de la cámara. Los originales no están en el repo. El sitio usa 7 fotos en pantalla (la portada, las 2 de "Nuestra historia" y las 4 de la galería), más la vista previa para compartir.
 
 ## Archivos
 
@@ -11,12 +11,20 @@ Las fotos de `public/fotos/` son las de los novios (Leslie y Octavio), ya optimi
 | `vista-previa.jpg` | 1200×630 | Tarjeta al compartir el enlace por WhatsApp | Los dos recostados en el pasto |
 | `historia-1.webp` | 900×1200 (3:4) | "Nuestra historia", izquierda | Junto al muro de piedra |
 | `historia-2.webp` | 900×1200 (3:4) | "Nuestra historia", derecha | En el jardín entre pinos |
+| `galeria-1.webp` | 1200×800 (3:2) | Galería, primera (en escritorio: centro arriba) | Abrazados frente al bosque |
+| `galeria-2.webp` | 800×1200 (2:3) | Galería, segunda (en escritorio: izquierda) | El beso mostrando el anillo |
+| `galeria-3.webp` | 800×1200 (2:3) | Galería, tercera (en escritorio: derecha) | Frente a frente entre muros de piedra |
+| `galeria-4.webp` | 1200×800 (3:2) | Galería, cuarta (en escritorio: centro abajo) | Apoyados en el muro de piedra |
 
 La configuración en `src/config/evento.ts` apunta a cada archivo por nombre, así que **no hay que tocar código para cambiarlas**.
 
 ## Nota para la portada
 
 En celular y en escritorio el texto (nombres y fecha) queda sobre la mitad inferior de la foto, así que las caras deben quedar en la mitad superior del recorte.
+
+## Nota para la galería
+
+Las fotos 1 y 4 deben ser horizontales (3:2) y las fotos 2 y 3 verticales (2:3): el acomodo de la galería depende de esa orientación. En escritorio, las verticales se recortan un poco por los lados para igualar la altura de las dos horizontales apiladas.
 
 ## Cómo cambiar una foto
 
