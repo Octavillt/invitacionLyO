@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useAparecer } from '../hooks/useAparecer'
+import { Nubes } from './decoracion/Nubes'
 import { Separador } from './decoracion/Separador'
 import styles from './Seccion.module.css'
 
@@ -15,16 +16,21 @@ interface PropsSeccion {
    */
   titulo?: string
   fondo?: FondoSeccion
+  /** Muestra una banda de nubes en el borde inferior, a todo el ancho de la sección. */
+  nubes?: boolean
   children: ReactNode
 }
 
 /** Marco común de sección: título, separador, contenido centrado y aparición suave. */
-export function Seccion({ id, titulo, fondo = 'marfil', children }: PropsSeccion) {
+export function Seccion({ id, titulo, fondo = 'marfil', nubes = false, children }: PropsSeccion) {
   const referencia = useAparecer<HTMLElement>()
-  const clases = `${styles.seccion} ${styles[fondo] ?? ''} aparecer`
+  const clases = [styles.seccion, styles[fondo] ?? '', nubes ? styles.conNubes : '', 'aparecer']
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <section id={id} aria-labelledby={`${id}-titulo`} className={clases} ref={referencia}>
+      {nubes && <Nubes className={styles.nubes} />}
       <div className={styles.contenido}>
         {titulo !== undefined && (
           <>

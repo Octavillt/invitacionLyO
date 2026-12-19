@@ -1,8 +1,14 @@
 .seccion {
   position: relative;
-  overflow-x: clip;
+  overflow: hidden;
   padding-block: var(--espacio-seccion);
   padding-inline: 1.25rem;
+}
+
+/* Secciones con banda de nubes: espacio inferior extra para que el contenido
+   no quede encima de la banda (esta puede pasar detrás de las tarjetas). */
+.conNubes {
+  padding-block-end: calc(var(--espacio-seccion) + 4rem);
 }
 
 .marfil {
@@ -18,9 +24,22 @@
 }
 
 .contenido {
+  position: relative;
+  z-index: 1;
   max-width: var(--ancho-contenido);
   margin-inline: auto;
   text-align: center;
+}
+
+/* Banda de nubes a todo el ancho de la sección, pegada al borde inferior. */
+.nubes {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: 100%;
+  height: 120px;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .titulo {

@@ -2,6 +2,7 @@ import type { Evento } from '../config/evento'
 
 const CRLF = '\r\n'
 const MS_POR_HORA = 3_600_000
+const CODIFICADOR = new TextEncoder()
 
 /** Formatea una fecha como marca de tiempo UTC: AAAAMMDDTHHMMSSZ. */
 function formatoUtc(fecha: Date): string {
@@ -21,16 +22,35 @@ function escaparIcs(texto: string): string {
     .replaceAll(/\r?\n/g, '\\n')
 }
 
-/** Dobla las líneas largas de ICS en segmentos de 75 octetos o menos. */
+/** Octetos UTF-8 de un texto (RFC 5545 mide sus líneas en octetos, no en caracteres). */
+function octetos(texto: string): number {
+  return CODIFICADOR.encode(texto).length
+}
+
+/**
+ * Dobla las líneas largas de ICS en líneas físicas de 75 octetos o menos
+ * (RFC 5545 §3.1), sin partir ningún carácter: recorre la línea por puntos
+ * de código y mide cada uno en octetos UTF-8.
+ */
 function doblarLinea(linea: string): string {
-  if (linea.length <= 74) return linea
-  const segmentos: string[] = [linea.slice(0, 74)]
-  let resto = linea.slice(74)
-  while (resto.length > 0) {
-    segmentos.push(` ${resto.slice(0, 73)}`)
-    resto = resto.slice(73)
+  if (octetos(linea) <= 75) return linea
+  const fisicas: string[] = []
+  let actual = ''
+  let octetosActual = 0
+  for (const caracter of linea) {
+    const ancho = octetos(caracter)
+    // La primera línea física llega a 75 octetos; las siguientes empiezan con
+    // un espacio de plegado y cortan en 74 para no pasar de 75 en total.
+    if (octetosActual + ancho > (fisicas.length === 0 ? 75 : 74)) {
+      fisicas.push(actual)
+      actual = ''
+      octetosActual = 0
+    }
+    actual += caracter
+    octetosActual += ancho
   }
-  return segmentos.join(CRLF)
+  fisicas.push(actual)
+  return fisicas.map((fisica, indice) => (indice === 0 ? fisica : ` ${fisica}`)).join(CRLF)
 }
 
 /** Fecha de inicio y fin del evento según la configuración. */
@@ -91,5 +111,7 @@ export function descargarIcs(datos: Evento): void {
   document.body.appendChild(enlace)
   enlace.click()
   enlace.remove()
-  URL.revokeObjectURL(url)
+  // Safari y Firefox cancelan la descarga si la URL se revoca en el mismo
+  // instante del clic; se libera un momento después.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
 }

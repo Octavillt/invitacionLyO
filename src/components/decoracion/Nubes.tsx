@@ -4,60 +4,33 @@ interface PropsNubes {
   className?: string
 }
 
-/** Cada nube es un grupo de círculos superpuestos, en blanco o cielo muy claro. */
-const grupos: { cx: number; cy: number; r: number; blanco: boolean }[][] = [
-  [
-    { cx: 90, cy: 130, r: 58, blanco: true },
-    { cx: 150, cy: 150, r: 74, blanco: false },
-    { cx: 215, cy: 125, r: 60, blanco: true },
-    { cx: 265, cy: 150, r: 52, blanco: false },
-  ],
-  [
-    { cx: 520, cy: 140, r: 66, blanco: false },
-    { cx: 585, cy: 120, r: 56, blanco: true },
-    { cx: 650, cy: 145, r: 78, blanco: false },
-    { cx: 710, cy: 125, r: 58, blanco: true },
-    { cx: 760, cy: 150, r: 46, blanco: false },
-  ],
-  [
-    { cx: 940, cy: 135, r: 62, blanco: true },
-    { cx: 1005, cy: 155, r: 80, blanco: false },
-    { cx: 1075, cy: 130, r: 64, blanco: true },
-    { cx: 1130, cy: 150, r: 50, blanco: false },
-  ],
+/** Elipses blancas superpuestas: [cx, cy, rx, ry, opacidad]. */
+const NUBES: [number, number, number, number, number][] = [
+  [60, 150, 140, 55, 0.95],
+  [230, 140, 120, 60, 0.85],
+  [400, 155, 150, 50, 0.9],
+  [580, 135, 130, 62, 0.8],
+  [760, 150, 150, 55, 0.95],
+  [940, 140, 125, 60, 0.85],
+  [1120, 152, 150, 52, 0.9],
 ]
 
-const opacidades = [0.9, 0.8, 0.7]
-
-/** Nubes suaves de acuarela para los bordes de algunas secciones. */
+/** Banda de nubes de acuarela para el borde inferior de una sección. */
 export function Nubes({ className }: PropsNubes) {
   const idFiltro = `desenfoque-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
-
   return (
-    <svg
-      viewBox="0 0 1200 200"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className={className}
-    >
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true" className={className}>
       <defs>
-        <filter id={idFiltro} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="12" />
+        <filter id={idFiltro} x="-10%" y="-40%" width="120%" height="180%">
+          <feGaussianBlur stdDeviation="14" />
         </filter>
       </defs>
-      {grupos.map((grupo, indice) => (
-        <g key={`grupo-${indice}`} filter={`url(#${idFiltro})`} opacity={opacidades[indice]}>
-          {grupo.map((circulo) => (
-            <circle
-              key={`${circulo.cx}-${circulo.cy}`}
-              cx={circulo.cx}
-              cy={circulo.cy}
-              r={circulo.r}
-              fill={circulo.blanco ? '#FFFFFF' : 'var(--cielo-muy-claro)'}
-            />
-          ))}
-        </g>
-      ))}
+      <g filter={`url(#${idFiltro})`}>
+        <rect x="-50" y="170" width="1300" height="60" fill="#FFFFFF" opacity="0.9" />
+        {NUBES.map(([cx, cy, rx, ry, opacidad]) => (
+          <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill="#FFFFFF" opacity={opacidad} />
+        ))}
+      </g>
     </svg>
   )
 }

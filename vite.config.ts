@@ -9,7 +9,7 @@ export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
   plugins: [react()],
   build: { rollupOptions: { input: {
-    main: resolve(__dirname, 'index.html'),
-    panel: resolve(__dirname, 'panel/index.html'),
+    main: resolve(import.meta.dirname, 'index.html'),
+    panel: resolve(import.meta.dirname, 'panel/index.html'),
   } } },
 })

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { evento } from '../../config/evento'
 import { calcularRestante, type Restante } from '../../lib/cuentaRegresiva'
-import { Nubes } from '../decoracion/Nubes'
 import { Seccion } from '../Seccion'
 import styles from './CuentaRegresiva.module.css'
 
@@ -27,8 +26,7 @@ export function CuentaRegresiva() {
   }, [destino])
 
   return (
-    <Seccion id="cuenta-regresiva" titulo="Cuenta regresiva" fondo="cielo">
-      <Nubes className={styles.nubes} />
+    <Seccion id="cuenta-regresiva" titulo="Cuenta regresiva" fondo="cielo" nubes>
       {restante.terminado ? (
         <p className={styles.mensaje}>¡Hoy celebramos nuestro amor!</p>
       ) : (
