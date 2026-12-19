@@ -79,6 +79,22 @@ describe('App', () => {
     for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
   })
 
+  it('entre "Código de vestimenta" y "Mesa de regalos" va una foto de los novios', () => {
+    const { container } = render(<App />)
+    expect(evento.textosFotos.interludio).toBe('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
+    const img = screen.getByAltText(evento.textosFotos.interludio)
+    expect(img).toHaveAttribute('src', evento.fotos.interludio)
+    expect(img).toHaveAttribute('width', '639')
+    expect(img).toHaveAttribute('height', '426')
+    expect(img).toHaveAttribute('loading', 'lazy')
+    const vestimenta = container.querySelector('section#vestimenta') as Element
+    const regalos = container.querySelector('section#mesa-de-regalos') as Element
+    expect(vestimenta.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(regalos.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    // Va entre las dos secciones, no dentro de ninguna.
+    expect(vestimenta.contains(img) || regalos.contains(img)).toBe(false)
+  })
+
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
     const { container } = render(<App />)
     for (const seccion of container.querySelectorAll('section')) {
@@ -91,8 +107,8 @@ describe('App', () => {
   it('todas las imágenes tienen texto alternativo y medidas para evitar saltos', () => {
     const { container } = render(<App />)
     const imagenes = [...container.querySelectorAll('img')]
-    // La portada, las dos de "Nuestra historia" y las cuatro de la galería.
-    expect(imagenes).toHaveLength(7)
+    // La portada, las dos de "Nuestra historia", la de antes de "Mesa de regalos" y las cuatro de la galería.
+    expect(imagenes).toHaveLength(8)
     for (const img of imagenes) {
       expect(img.getAttribute('alt')?.trim(), img.src).toBeTruthy()
       expect(img.getAttribute('width'), img.src).toBeTruthy()

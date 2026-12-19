@@ -122,7 +122,7 @@ test.describe('invitación', () => {
     await recorrer(page)
     const imagenes = page.locator('img')
     const total = await imagenes.count()
-    expect(total).toBe(7)
+    expect(total).toBe(8)
     for (let i = 0; i < total; i++) {
       const img = imagenes.nth(i)
       await img.scrollIntoViewIfNeeded()
@@ -132,6 +132,27 @@ test.describe('invitación', () => {
         })
         .toBe(true)
     }
+  })
+
+  test('foto entre vestimenta y mesa de regalos: tamaño moderado y proporción 3:2', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const foto = page.getByAltText('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
+    await foto.scrollIntoViewIfNeeded()
+    await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+    const caja = await foto.boundingBox()
+    const vestimenta = await page.locator('section#vestimenta').boundingBox()
+    const regalos = await page.locator('section#mesa-de-regalos').boundingBox()
+    if (!caja || !vestimenta || !regalos) throw new Error('faltan cajas')
+    expect(caja.y).toBeGreaterThanOrEqual(vestimenta.y + vestimenta.height - 1)
+    expect(caja.y + caja.height).toBeLessThanOrEqual(regalos.y + 1)
+    // La foto original es chica (640 px): se muestra a 560 px de ancho como máximo y sin deformarse.
+    const medida = await foto.evaluate((el: HTMLImageElement) => ({ w: el.offsetWidth, h: el.offsetHeight }))
+    expect(medida.w).toBeLessThanOrEqual(560)
+    expect(Math.abs(medida.w / medida.h - 1.5)).toBeLessThan(0.02)
+    const ancho = page.viewportSize()?.width ?? 0
+    expect(caja.x).toBeGreaterThanOrEqual(12)
+    expect(caja.x + caja.width).toBeLessThanOrEqual(ancho - 12)
   })
 
   test('galería: acomodo en celular y en escritorio', async ({ page, isMobile }) => {

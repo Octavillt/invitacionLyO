@@ -10,6 +10,7 @@ const ESPERADAS: Record<string, readonly [number, number]> = {
   'portada-escritorio.webp': [1920, 1080],
   'historia-1.webp': [900, 1200],
   'historia-2.webp': [900, 1200],
+  'interludio.webp': [639, 426],
   'galeria-1.webp': [1200, 800],
   'galeria-2.webp': [800, 1200],
   'galeria-3.webp': [800, 1200],
@@ -78,7 +79,7 @@ function leerJpeg(buf: Buffer): InfoImagen {
 }
 
 describe('fotos del sitio (public/fotos)', () => {
-  it('están exactamente las 9 imágenes esperadas', () => {
+  it('están exactamente las 10 imágenes esperadas', () => {
     expect(readdirSync(carpeta).filter((f) => !f.startsWith('.')).sort()).toEqual(Object.keys(ESPERADAS).sort())
   })
 
