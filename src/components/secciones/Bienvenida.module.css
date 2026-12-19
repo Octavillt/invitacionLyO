@@ -22,6 +22,25 @@
   color: var(--azul-profundo);
 }
 
+/* Nombres completos de los novios, sobre el saludo. */
+.nombres {
+  margin-bottom: 0.75rem;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--azul-profundo);
+}
+
+/* El "&" siempre va en su propia línea, centrado entre los dos nombres. */
+.y {
+  display: block;
+  line-height: 1.3;
+  padding-inline: 0.1em;
+  font-family: var(--fuente-script);
+  color: var(--azul-profundo);
+}
+
 .querida {
   font-size: clamp(1.5rem, 5vw, 2.1rem);
 }

@@ -12,6 +12,8 @@ export interface LugarEvento {
   readonly lugar: string
   readonly direccion: string
   readonly mapsQuery: string
+  /** Enlace exacto de Google Maps compartido por los novios (opcional). */
+  readonly mapsUrl?: string
 }
 
 /** Un punto del itinerario del día. */
@@ -36,7 +38,12 @@ export interface ContactoWhatsApp {
 
 /** Estructura completa del contenido del evento. */
 export interface Evento {
-  readonly novios: { readonly monograma: string; readonly nombres: string }
+  readonly novios: {
+    readonly monograma: string
+    readonly nombres: string
+    readonly novia: string
+    readonly novio: string
+  }
   readonly titular: string
   readonly fecha: string
   readonly fechaTexto: string
@@ -75,10 +82,15 @@ export interface Evento {
 }
 
 export const evento = {
-  novios: { monograma: 'L & O', nombres: 'L & O' }, // se reemplaza por los nombres reales
+  novios: {
+    monograma: 'L & O',
+    nombres: 'Leslie & Octavio',
+    novia: 'Leslie Arumir Ramirez',
+    novio: 'Octavio Israel Villafranco Tellez',
+  },
   titular: '¡Nos casamos!',
-  fecha: '2027-06-12T17:00:00-06:00', // hora del centro de México (sin horario de verano)
-  fechaTexto: 'Sábado 12 de junio de 2027',
+  fecha: '2027-02-19T18:00:00-06:00', // hora del centro de México (sin horario de verano)
+  fechaTexto: 'Viernes 19 de febrero de 2027',
   zonaHoraria: 'America/Mexico_City',
   frase: 'El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección.',
   autorFrase: 'Antoine de Saint-Exupéry',
@@ -88,20 +100,21 @@ export const evento = {
   ],
   saludoGeneral: 'Con mucha alegría queremos compartir contigo uno de los días más importantes de nuestra vida.',
   ceremonia: {
-    titulo: 'Ceremonia religiosa', hora: '17:00', lugar: 'Parroquia (por definir)',
-    direccion: 'Dirección por definir, Ciudad de México', mapsQuery: 'Zócalo, Ciudad de México',
+    titulo: 'Ceremonia religiosa', hora: '18:00', lugar: 'Parroquia del Señor de la Misericordia',
+    direccion: 'Dirección por confirmar', mapsQuery: 'Parroquia del Señor de la Misericordia',
+    mapsUrl: 'https://share.google/jBqyolONIFatjjrk4',
   },
   recepcion: {
-    titulo: 'Recepción', hora: '19:00', lugar: 'Salón o jardín (por definir)',
-    direccion: 'Dirección por definir, Ciudad de México', mapsQuery: 'Bosque de Chapultepec, Ciudad de México',
+    titulo: 'Recepción', hora: '19:30', lugar: 'Salón o jardín (por confirmar)',
+    direccion: 'Dirección por confirmar', mapsQuery: 'Ciudad de México',
   },
   duracionHoras: 7, // para el evento de calendario
   itinerario: [
-    { hora: '17:00', titulo: 'Ceremonia', icono: 'anillos' },
-    { hora: '19:00', titulo: 'Cóctel de bienvenida', icono: 'copas' },
-    { hora: '20:00', titulo: 'Entrada de los novios', icono: 'corazon' },
-    { hora: '20:30', titulo: 'Cena', icono: 'cena' },
-    { hora: '22:00', titulo: '¡A bailar!', icono: 'musica' },
+    { hora: '18:00', titulo: 'Ceremonia religiosa', icono: 'anillos' },
+    { hora: '19:30', titulo: 'Cóctel de bienvenida', icono: 'copas' },
+    { hora: '20:30', titulo: 'Entrada de los novios', icono: 'corazon' },
+    { hora: '21:00', titulo: 'Cena', icono: 'cena' },
+    { hora: '22:30', titulo: '¡A bailar!', icono: 'musica' },
   ],
   vestimenta: {
     codigo: 'Formal',
@@ -118,7 +131,7 @@ export const evento = {
     textoSobres: 'También habrá lluvia de sobres el día del evento.',
   },
   confirmacion: {
-    fechaLimite: '2027-05-15', fechaLimiteTexto: '15 de mayo de 2027',
+    fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',
     texto: 'Por favor confírmanos tu asistencia antes de la fecha límite.',
   },
   contactoWhatsApp: [] as { nombre: string; telefono: string }[], // se llena después; vacío oculta el bloque

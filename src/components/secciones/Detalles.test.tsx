@@ -27,7 +27,10 @@ describe('Detalles', () => {
     const waze = screen.getAllByRole('link', { name: 'Waze' })
     expect(maps).toHaveLength(2)
     expect(waze).toHaveLength(2)
-    expect(new URL(maps[0].getAttribute('href') ?? '').searchParams.get('query')).toBe(evento.ceremonia.mapsQuery)
+    // La ceremonia usa el enlace exacto que compartieron los novios; la recepción, la búsqueda.
+    expect(maps[0]).toHaveAttribute('href', 'https://share.google/jBqyolONIFatjjrk4')
+    expect(new URL(maps[1].getAttribute('href') ?? '').searchParams.get('query')).toBe(evento.recepcion.mapsQuery)
+    expect(new URL(waze[0].getAttribute('href') ?? '').searchParams.get('q')).toBe(evento.ceremonia.mapsQuery)
     expect(new URL(waze[1].getAttribute('href') ?? '').searchParams.get('q')).toBe(evento.recepcion.mapsQuery)
     for (const enlace of [...maps, ...waze]) {
       expect(enlace).toHaveAttribute('target', '_blank')
