@@ -45,7 +45,7 @@ export function FormularioConfirmacion({ invitacion, alEnviar, alCancelar }: Pro
     setBorrador((previo) => {
       const nombres = [...previo.nombres]
       while (nombres.length < asistentes) nombres.push('')
-      return { ...previo, asistentes }
+      return { ...previo, asistentes, nombres }
     })
     setErrores((previo) => ({ ...previo, asistentes: undefined }))
   }
