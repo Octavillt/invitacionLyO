@@ -37,6 +37,7 @@ describe('App', () => {
       'itinerario',
       'vestimenta',
       'mesa-de-regalos',
+      'galeria',
       'confirmacion',
     ])
     expect(container.querySelector('header')).not.toBeNull()
@@ -56,10 +57,26 @@ describe('App', () => {
     expect(historia).toEqual(evento.textosFotos.historia)
   })
 
-  it('ya no hay sección de galería', () => {
+  it('la galería muestra las 4 fotos con su texto, medidas y carga diferida', () => {
     const { container } = render(<App />)
-    expect(container.querySelector('section#galeria')).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Galería' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Galería' })).toBeInTheDocument()
+    expect(evento.textosFotos.galeria).toEqual([
+      'Leslie y Octavio abrazados frente a un bosque',
+      'Leslie y Octavio se besan mientras muestran el anillo de compromiso',
+      'Leslie y Octavio frente a frente entre muros de piedra antiguos',
+      'Leslie y Octavio se miran, apoyados en un muro de piedra',
+    ])
+    const imagenes = [...container.querySelectorAll('section#galeria img')]
+    expect(imagenes.map((img) => img.getAttribute('alt'))).toEqual(evento.textosFotos.galeria)
+    expect(imagenes.map((img) => img.getAttribute('src'))).toEqual(evento.fotos.galeria)
+    // Orden: horizontal, vertical, vertical, horizontal.
+    expect(imagenes.map((img) => [img.getAttribute('width'), img.getAttribute('height')])).toEqual([
+      ['1200', '800'],
+      ['800', '1200'],
+      ['800', '1200'],
+      ['1200', '800'],
+    ])
+    for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
   })
 
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
@@ -74,8 +91,8 @@ describe('App', () => {
   it('todas las imágenes tienen texto alternativo y medidas para evitar saltos', () => {
     const { container } = render(<App />)
     const imagenes = [...container.querySelectorAll('img')]
-    // Pocas fotos: la portada y las dos de "Nuestra historia".
-    expect(imagenes).toHaveLength(3)
+    // La portada, las dos de "Nuestra historia" y las cuatro de la galería.
+    expect(imagenes).toHaveLength(7)
     for (const img of imagenes) {
       expect(img.getAttribute('alt')?.trim(), img.src).toBeTruthy()
       expect(img.getAttribute('width'), img.src).toBeTruthy()
