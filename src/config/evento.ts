@@ -83,6 +83,11 @@ export interface Evento {
     readonly portadaEscritorio: string
     readonly historia: readonly string[]
   }
+  /** Textos alternativos de las fotos, con los nombres de los novios. */
+  readonly textosFotos: {
+    readonly portada: string
+    readonly historia: readonly string[]
+  }
 }
 
 export const evento = {
@@ -148,5 +153,9 @@ export const evento = {
   fotos: {
     portadaMovil: foto('portada-movil.webp'), portadaEscritorio: foto('portada-escritorio.webp'),
     historia: [foto('historia-1.webp'), foto('historia-2.webp')],
+  },
+  textosFotos: {
+    portada: 'Leslie y Octavio',
+    historia: ['Leslie y Octavio junto a un muro de piedra', 'Leslie y Octavio en un jardín entre pinos'],
   },
 } as const satisfies Evento

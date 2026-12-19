@@ -44,6 +44,18 @@ describe('App', () => {
     expect(container.querySelector('footer')).not.toBeNull()
   })
 
+  it('las fotos describen a los novios por su nombre', () => {
+    const { container } = render(<App />)
+    expect(evento.textosFotos.portada).toBe('Leslie y Octavio')
+    expect(container.querySelector('header img')).toHaveAttribute('alt', evento.textosFotos.portada)
+    expect(evento.textosFotos.historia).toEqual([
+      'Leslie y Octavio junto a un muro de piedra',
+      'Leslie y Octavio en un jardín entre pinos',
+    ])
+    const historia = [...container.querySelectorAll('section#nuestra-historia img')].map((img) => img.getAttribute('alt'))
+    expect(historia).toEqual(evento.textosFotos.historia)
+  })
+
   it('ya no hay sección de galería', () => {
     const { container } = render(<App />)
     expect(container.querySelector('section#galeria')).toBeNull()

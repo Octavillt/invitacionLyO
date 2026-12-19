@@ -9,7 +9,7 @@ export function Portada() {
         <source media="(min-width: 768px)" srcSet={evento.fotos.portadaEscritorio} />
         <img
           src={evento.fotos.portadaMovil}
-          alt="Fotografía de los novios"
+          alt={evento.textosFotos.portada}
           width={1080}
           height={1350}
           fetchPriority="high"

@@ -35,7 +35,7 @@ Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta
 
 ## Fotos
 
-Las fotos de muestra son temporales (Unsplash). Para sustituirlas por las reales, conserva el nombre de archivo y el formato indicado en **`docs/fotos.md`**.
+Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue las instrucciones de **`docs/fotos.md`**.
 
 ## Apoyo económico
 
