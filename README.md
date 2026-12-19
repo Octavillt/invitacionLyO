@@ -45,6 +45,10 @@ La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos banca
 
 **`VITE_API_URL`**: URL de la aplicación web de Apps Script, termina en `/exec`; sin ella el sitio funciona pero no se puede confirmar. Ver **`docs/api-confirmacion.md`**.
 
+## Servidor de confirmaciones
+
+**`apps-script/`** es el servidor de confirmaciones: código de Google Apps Script que se instala en la hoja de Google Sheets de los invitados, guarda cada respuesta, avisa a los novios por correo y WhatsApp (con reintentos) y agrega a la hoja el menú "Invitación" que genera los códigos y los links personales. Cómo subirlo y configurarlo: **`docs/configuracion-backend.md`**.
+
 ## Hoja de cálculo de invitados
 
 **`docs/plantilla-invitados.xlsx`** es la plantilla que los novios subirán a Google Sheets y llenarán con su lista de invitados (una fila por invitación; las columnas H a P y las hojas "Respuestas" y "Resumen" las llena el sistema). El uso y cada columna se explican en **`docs/hoja-invitados.md`**; para regenerar el archivo tras cambiar `scripts/generar-plantilla-invitados.mjs`, usa `pnpm plantilla`. El repo es público: la plantilla va sin datos de personas.

@@ -3,5 +3,13 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"]
+  "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"],
+  "overrides": [
+    {
+      "files": ["apps-script/codigo/*.js"],
+      "rules": {
+        "no-unused-vars": "off"
+      }
+    }
+  ]
 }
