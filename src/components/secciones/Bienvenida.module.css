@@ -41,8 +41,19 @@
   color: var(--azul-profundo);
 }
 
+/* Titular pequeño sobre el nombre de la familia invitada. */
+.para {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--carbon);
+}
+
+/* El nombre de la familia, con el mismo estilo de título que el saludo. */
 .querida {
   font-size: clamp(1.5rem, 5vw, 2.1rem);
+  line-height: 1.3;
 }
 
 .pases {

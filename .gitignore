@@ -6,3 +6,5 @@ test-results
 .env.local
 .env.*.local
 .DS_Store
+apps-script/.clasp.json
+.clasprc.json

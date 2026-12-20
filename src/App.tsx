@@ -9,12 +9,13 @@ import { MesaRegalos } from './components/secciones/MesaRegalos'
 import { NuestraHistoria } from './components/secciones/NuestraHistoria'
 import { Pie } from './components/secciones/Pie'
 import { Portada } from './components/secciones/Portada'
+import { ProveedorInvitacion } from './components/ProveedorInvitacion'
 import { Vestimenta } from './components/secciones/Vestimenta'
 
-/** Página única de la invitación (fase 1: diseño base, sin backend). */
+/** Página única de la invitación; el proveedor comparte la invitación del link personal (?i=…). */
 export default function App() {
   return (
-    <>
+    <ProveedorInvitacion>
       <Portada />
       <main>
         <Bienvenida />
@@ -29,6 +30,6 @@ export default function App() {
         <Confirmacion />
       </main>
       <Pie />
-    </>
+    </ProveedorInvitacion>
   )
 }

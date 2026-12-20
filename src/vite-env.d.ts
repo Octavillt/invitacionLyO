@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_APOYO_CLABE?: string
   readonly VITE_APOYO_CUENTA?: string
   readonly VITE_APOYO_TARJETA?: string
+  /** URL de la aplicación web de Apps Script (termina en /exec). Sin ella no se puede confirmar. */
+  readonly VITE_API_URL?: string
 }
