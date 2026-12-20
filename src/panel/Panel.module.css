@@ -33,7 +33,7 @@
   text-align: center;
 }
 
-/* Detalles y avisos cortos; el texto es oscuro para conservar el contraste AA
+/* Detalles cortos; el texto es oscuro para conservar el contraste AA
    (el champán se reserva a bordes y acentos, nunca como color de letra). */
 .detalle {
   font-size: 0.88rem;
@@ -44,6 +44,21 @@
 .panel > .detalle {
   margin-top: 0.4rem;
   text-align: center;
+}
+
+/* Avisos del tablero (filas omitidas, plazo cerrado): caja destacada con contraste AA. */
+.aviso {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--champana);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: var(--carbon);
+  background-color: var(--marfil);
+}
+
+.aviso + .aviso {
+  margin-top: 0.75rem;
 }
 
 /* Botones de la barra del tablero. */
@@ -136,6 +151,11 @@
   margin-top: 1.5rem;
 }
 
+/* En las 2 columnas del celular, la quinta tarjeta no queda sola: ocupa todo el ancho. */
+.resumen > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .tarjetaTotal {
   padding: 1.1rem 0.9rem;
   border-radius: var(--radio);
@@ -150,6 +170,8 @@
   font-weight: 600;
   line-height: 1.1;
   color: var(--azul-profundo);
+  /* Cormorant usa números de estilo antiguo y su "1" parece una "I": figuras modernas y alineadas. */
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .tarjetaTotal .etiqueta {
@@ -165,6 +187,10 @@
 @media (min-width: 900px) {
   .resumen {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .resumen > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 
@@ -219,6 +245,13 @@
 .campo .etiqueta {
   display: block;
   margin-bottom: 0.35rem;
+}
+
+/* "Mostrando X de Y" respira entre el buscador y la lista. */
+.conteo {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.88rem;
+  color: var(--carbon);
 }
 
 /* Listas: 1 columna en celular y 2 en escritorio; nada se sale a los lados. */

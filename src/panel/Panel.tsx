@@ -255,10 +255,10 @@ export function Panel({ cliente, almacen = window.sessionStorage }: PropsPanel) 
         </p>
       )}
       {textoFilasOmitidas(datos.omitidas) !== '' && (
-        <p className={styles.detalle}>{textoFilasOmitidas(datos.omitidas)}</p>
+        <p className={styles.aviso}>{textoFilasOmitidas(datos.omitidas)}</p>
       )}
       {!datos.abierta && (
-        <p className={styles.detalle}>{`El plazo para confirmar terminó el ${evento.confirmacion.fechaLimiteTexto}.`}</p>
+        <p className={styles.aviso}>{`El plazo para confirmar terminó el ${evento.confirmacion.fechaLimiteTexto}.`}</p>
       )}
       <Resumen invitados={datos.invitados} />
       <ListaInvitados datos={datos} prefijo={prefijo} />
@@ -383,7 +383,7 @@ function ListaInvitados({ datos, prefijo }: { datos: DatosPanel; prefijo: string
           onChange={(cambio) => setFiltros((previo) => ({ ...previo, texto: cambio.target.value }))}
         />
       </div>
-      <p aria-live="polite" className={styles.detalle}>{`Mostrando ${filtradas.length} de ${datos.invitados.length}`}</p>
+      <p aria-live="polite" className={styles.conteo}>{`Mostrando ${filtradas.length} de ${datos.invitados.length}`}</p>
       {filtradas.length === 0 ? (
         <p className={styles.detalle}>No hay invitaciones con estos filtros.</p>
       ) : (
