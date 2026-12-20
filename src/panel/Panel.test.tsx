@@ -331,6 +331,8 @@ describe('panel privado: tablero', () => {
     expect(blobs[0].type).toBe('text/csv;charset=utf-8')
     // Se comparan bytes: Blob.text() quitaría el BOM que Excel necesita para leer los acentos.
     expect(new Uint8Array(await blobs[0].arrayBuffer())).toEqual(new TextEncoder().encode(generarCsv(INVITADOS_PANEL)))
-    expect(revocar).toHaveBeenCalledWith('blob:panel-de-prueba')
+    // Como el .ics: la URL se libera un momento después del clic (Safari y Firefox cancelan la descarga si no).
+    expect(revocar).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(revocar).toHaveBeenCalledWith('blob:panel-de-prueba'), { timeout: 2500 })
   })
 })
