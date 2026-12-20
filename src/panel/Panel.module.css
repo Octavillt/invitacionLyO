@@ -1,0 +1,349 @@
+/*
+ * Panel privado: la misma paleta y tipografía de la invitación (variables de src/styles/tokens.css).
+ * Primero para celular; en escritorio el contenido mide hasta ~1100px, el resumen va en una
+ * fila de 5 tarjetas y la lista en 2 columnas.
+ */
+
+.panel {
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+@media (min-width: 720px) {
+  .panel {
+    padding: 3.5rem 2rem 4.5rem;
+  }
+}
+
+/* Encabezado: monograma y título centrados, como en la invitación. */
+.monograma {
+  margin: 0 0 0.35rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  text-align: center;
+  color: var(--azul-profundo);
+}
+
+.titulo {
+  margin-bottom: 0.6rem;
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  text-align: center;
+}
+
+/* Detalles cortos; el texto es oscuro para conservar el contraste AA
+   (el champán se reserva a bordes y acentos, nunca como color de letra). */
+.detalle {
+  font-size: 0.88rem;
+  color: var(--carbon);
+}
+
+/* Los que van directo bajo el título se leen centrados. */
+.panel > .detalle {
+  margin-top: 0.4rem;
+  text-align: center;
+}
+
+/* Avisos del tablero (filas omitidas, plazo cerrado): caja destacada con contraste AA. */
+.aviso {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--champana);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  color: var(--carbon);
+  background-color: var(--marfil);
+}
+
+.aviso + .aviso {
+  margin-top: 0.75rem;
+}
+
+/* Botones de la barra del tablero. */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+/* Avisos de error (acceso y Actualizar): rojo oscuro con contraste AA sobre marfil. */
+.error {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #a1262b;
+  background-color: #fbeaea;
+}
+
+.panel > .error {
+  text-align: center;
+}
+
+/* Aviso de servidor sin configurar. */
+.sinConexion {
+  max-width: 32rem;
+  margin: 1.5rem auto 0;
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--radio);
+  background-color: var(--marfil);
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+/* Tarjeta de acceso: centrada y angosta, para escribir el PIN a salvo de miradas. */
+.acceso {
+  max-width: 24rem;
+  margin: 2rem auto 0;
+  padding: 1.75rem 1.5rem;
+  border-radius: var(--radio);
+  background-color: var(--marfil);
+  box-shadow: var(--sombra);
+}
+
+.acceso .etiqueta {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.acceso button {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+
+@media (max-width: 480px) {
+  .acceso {
+    padding: 1.25rem;
+  }
+}
+
+/* Etiquetas de campos y de tarjetas. */
+.etiqueta {
+  font-weight: 500;
+  color: var(--azul-profundo);
+}
+
+/* Campos de texto (PIN, Grupo, Buscar). */
+.control {
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #9aa7b4;
+  border-radius: 10px;
+  background-color: #fff;
+  color: var(--carbon);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--azul-profundo);
+  outline-offset: 2px;
+}
+
+/* Resumen: 2 columnas en celular y una fila de 5 en escritorio. */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+/* En las 2 columnas del celular, la quinta tarjeta no queda sola: ocupa todo el ancho. */
+.resumen > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tarjetaTotal {
+  padding: 1.1rem 0.9rem;
+  border-radius: var(--radio);
+  background-color: var(--marfil);
+  box-shadow: var(--sombra);
+  text-align: center;
+}
+
+.numero {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--azul-profundo);
+  /* Cormorant usa números de estilo antiguo y su "1" parece una "I": figuras modernas y alineadas. */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.tarjetaTotal .etiqueta {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.tarjetaTotal .detalle {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+}
+
+@media (min-width: 900px) {
+  .resumen {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .resumen > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* Secciones de la lista, las restricciones y los mensajes. */
+.seccion {
+  margin-top: 2.75rem;
+}
+
+.subtitulo {
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+}
+
+/* Filtros de la lista: radios en píldoras y campos a lo ancho. */
+.grupoEstado {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.grupoEstado legend {
+  padding: 0;
+  font-weight: 500;
+  color: var(--azul-profundo);
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid #9aa7b4;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.opcion input {
+  accent-color: var(--azul-profundo);
+}
+
+.campo {
+  margin-top: 1.1rem;
+}
+
+.campo .etiqueta {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+/* "Mostrando X de Y" respira entre el buscador y la lista. */
+.conteo {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.88rem;
+  color: var(--carbon);
+}
+
+/* Listas: 1 columna en celular y 2 en escritorio; nada se sale a los lados. */
+.lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tarjeta de cada invitación. */
+.tarjeta {
+  padding: 1.15rem 1.25rem;
+  border-radius: var(--radio);
+  background-color: var(--marfil);
+  box-shadow: var(--sombra);
+  overflow-wrap: break-word;
+}
+
+.nombre {
+  margin-bottom: 0.45rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--azul-profundo);
+}
+
+.encabezadoTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+/* Etiquetas de estado tipo "chip"; el texto siempre oscuro para el contraste AA. */
+.confirmado,
+.noAsiste,
+.pendiente {
+  display: inline-block;
+  padding: 0.12rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.confirmado {
+  background-color: var(--cielo-claro);
+  color: var(--azul-profundo);
+}
+
+.noAsiste {
+  background-color: var(--gris-claro);
+  color: var(--carbon);
+}
+
+.pendiente {
+  border: 1px solid var(--champana);
+  background-color: var(--marfil);
+  color: var(--carbon);
+}
+
+.sinEnviar {
+  margin-top: 0.45rem;
+  font-size: 0.85rem;
+  color: #7a5c15;
+}
+
+.tarjeta > .detalle {
+  margin-top: 0.45rem;
+}
+
+/* Mensajes de los invitados: el champán marca el borde, no la letra. */
+.mensaje {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  border-left: 3px solid var(--champana);
+  font-size: 0.95rem;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  color: var(--carbon);
+}
+
+/* "Recordar por WhatsApp", con el estilo de botón de la invitación. */
+.botonWhatsApp {
+  margin-top: 0.9rem;
+}

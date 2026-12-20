@@ -384,7 +384,8 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
   const disparadores: { funcion: string; minutos: number }[] = []
   const candado = { disponible: true, retenido: false, adquisiciones: 0 }
   const propiedades = new Map(Object.entries(opciones.propiedades ?? PROPIEDADES_COMPLETAS))
-  const cache = new Map<string, string>()
+  /** CacheService falso: cada valor caduca según el reloj de las pruebas (control.ahora). */
+  const cache = new Map<string, { valor: string; caduca: number }>()
   const control = {
     ahora: opciones.ahora ?? AHORA,
     cuotaCorreo: 100,
@@ -485,9 +486,19 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     },
     CacheService: {
       getScriptCache: () => ({
-        get: (clave: string) => cache.get(clave) ?? null,
-        put(clave: string, valor: string) {
-          cache.set(clave, String(valor))
+        get(clave: string) {
+          const guardado = cache.get(clave)
+          if (!guardado) return null
+          if (Date.parse(control.ahora) >= guardado.caduca) {
+            cache.delete(clave)
+            return null
+          }
+          return guardado.valor
+        },
+        /** Como el real: sin segundos caduca a los 600 s; el máximo es 21 600 s (6 h). */
+        put(clave: string, valor: string, segundos = 600) {
+          const vigencia = Math.min(Math.max(Number(segundos) || 600, 1), 21600)
+          cache.set(clave, { valor: String(valor), caduca: Date.parse(control.ahora) + vigencia * 1000 })
         },
         remove(clave: string) {
           cache.delete(clave)
@@ -576,6 +587,7 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     candado,
     control,
     propiedades,
+    cache,
     archivos,
     /** doGet con esos parámetros; devuelve el JSON y su tipo MIME. */
     get(parametros: Record<string, string>) {

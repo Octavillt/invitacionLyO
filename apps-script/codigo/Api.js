@@ -15,7 +15,7 @@ function doGet(e) {
   }
 }
 
-/** POST con text/plain y JSON { accion: 'rsvp', … } → { ok, estado, fecha }. */
+/** POST con text/plain y JSON: { accion: 'rsvp', … } → { ok, estado, fecha }; { accion: 'panel', pin } → { ok, panel }. */
 function doPost(e) {
   let cuerpo
   try {
@@ -27,6 +27,7 @@ function doPost(e) {
     return respuestaJson({ ok: false, error: 'datos_invalidos' })
   }
   if (cuerpo.accion === 'rsvp') return responderRsvp(cuerpo)
+  if (cuerpo.accion === 'panel') return responderPanel(cuerpo)
   return respuestaJson({ ok: false, error: 'datos_invalidos' })
 }
 

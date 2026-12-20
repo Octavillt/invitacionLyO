@@ -46,6 +46,12 @@ var FORMATO_CODIGO = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/
 var LIMITES = { nombre: 80, restricciones: 300, mensaje: 500 }
 var MAX_PASES = 20
 
+/** Panel privado: PIN en Propiedades del script (PIN_PANEL); 5 intentos fallidos lo bloquean 15 minutos. */
+var LARGO_MINIMO_PIN = 6
+var MAX_INTENTOS_PIN = 5
+var MINUTOS_BLOQUEO_PIN = 15
+var CLAVE_INTENTOS_PIN = 'panel_intentos_fallidos'
+
 var MAX_INTENTOS_AVISO = 5
 var MINUTOS_REINTENTO = 15
 var URL_CALLMEBOT = 'https://api.callmebot.com/whatsapp.php'

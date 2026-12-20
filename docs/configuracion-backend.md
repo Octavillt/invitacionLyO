@@ -43,13 +43,14 @@ En el editor creen un archivo por cada `.js` de `apps-script/codigo/`, con el mi
 
 ## 4. Propiedades del script
 
-En el editor: **Configuración del proyecto ⚙️ → Propiedades del script**. Agreguen estas tres propiedades (una fila por cada una):
+En el editor: **Configuración del proyecto ⚙️ → Propiedades del script**. Agreguen estas cuatro propiedades (una fila por cada una):
 
 | Propiedad | Ejemplo | Para qué |
 | --- | --- | --- |
 | `CORREOS_NOVIOS` | `leslie@ejemplo.com, octavio@ejemplo.com` | Los correos de los dos, separados por comas |
 | `WHATSAPP_NOVIOS` | `+5215512345678:1234567, +5215587654321:7654321` | Teléfono con `+52`, luego `:` y la apikey de CallMeBot de esa persona |
 | `URL_SITIO` | Real: `https://invitacionlyo.online/` · Prueba: `https://octavillt.github.io/invitacionLyO/` | La dirección de los links personales |
+| `PIN_PANEL` | `482916` (uno inventado, que no sea una fecha) | El PIN del panel privado; mínimo 6 caracteres (se recomiendan de 6 a 8 dígitos) |
 
 Si CallMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
 
@@ -75,6 +76,20 @@ Si CallMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
 1. Llenen las columnas A a G (Nombre, Pases, Teléfono, Correo, Grupo, Invitación enviada, Notas) y usen **Invitación → Generar códigos y links**. Se llena el código de cada invitación (columna H), su link personal (I) y el botón **"Enviar invitación"** de la columna J, que abre WhatsApp con el mensaje y el link ya escritos.
 2. Marquen **"Invitación enviada"** en Sí.
 3. Si agregan invitados, vuelvan a correrlo: los códigos que ya existen no cambian.
+
+## 8. Panel privado
+
+El panel privado es la página con la que ustedes ven, desde el celular o la computadora, todo lo que ha pasado con las invitaciones. Entrando con el PIN quedan a la vista:
+
+- Los totales: invitaciones, confirmadas, personas confirmadas, no asisten y pendientes.
+- La lista completa de invitaciones con filtros por estado, grupo y búsqueda por nombre; cada una muestra quiénes asisten, sus restricciones, su mensaje y si la invitación ya se envió.
+- El botón **"Recordar por WhatsApp"** en cada pendiente con teléfono válido, que abre WhatsApp con el recordatorio ya escrito.
+- **"Exportar CSV"** para descargar la lista completa y abrirla en Excel.
+- Las restricciones alimentarias y los mensajes para ustedes, en secciones aparte.
+
+Para entrar: `invitacionlyo.online/panel/` con la lista real, y `octavillt.github.io/invitacionLyO/panel/` con la hoja de prueba. Escriban el PIN de `PIN_PANEL` (mínimo 6 caracteres). Tras 5 intentos fallidos el panel se bloquea 15 minutos; la sesión dura mientras esa pestaña esté abierta, o hasta que presionen **"Salir"**.
+
+Después de cualquier cambio en `apps-script/codigo/` (y en general, después de agregar `PIN_PANEL`), hay que actualizar la implementación de la aplicación web: **Implementar → Gestionar implementaciones → ✏️ → Versión: "Nueva versión" → Implementar** (paso 6). La URL no cambia.
 
 ## Límites
 
