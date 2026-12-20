@@ -330,7 +330,10 @@ describe('panel privado: tablero', () => {
     expect(descargas).toEqual([{ href: 'blob:panel-de-prueba', download: 'invitados-lyo-2026-12-20.csv' }])
     expect(blobs[0].type).toBe('text/csv;charset=utf-8')
     // Se comparan bytes: Blob.text() quitaría el BOM que Excel necesita para leer los acentos.
-    expect(new Uint8Array(await blobs[0].arrayBuffer())).toEqual(new TextEncoder().encode(generarCsv(INVITADOS_PANEL)))
+    // Arreglos de números: el Uint8Array de jsdom y el de Node son de "realms" distintos y toEqual los distingue.
+    expect(Array.from(new Uint8Array(await blobs[0].arrayBuffer()))).toEqual(
+      Array.from(new TextEncoder().encode(generarCsv(INVITADOS_PANEL))),
+    )
     // Como el .ics: la URL se libera un momento después del clic (Safari y Firefox cancelan la descarga si no).
     expect(revocar).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(revocar).toHaveBeenCalledWith('blob:panel-de-prueba'), { timeout: 2500 })
