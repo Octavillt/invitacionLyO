@@ -5,7 +5,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { crearClienteApi, ErrorDeApi, type DatosRespuesta } from '../../src/lib/api'
-import { AHORA, crearEntorno, type Entorno } from './entorno'
+import { crearClientePanel } from '../../src/lib/apiPanel'
+import { calcularTotales } from '../../src/panel/resumen'
+import { AHORA, crearEntorno, PROPIEDADES_COMPLETAS, type Entorno } from './entorno'
 
 const URL_API = 'https://script.google.com/macros/s/prueba/exec'
 
@@ -76,5 +78,61 @@ describe('sitio ↔ Apps Script', () => {
     const error = await accion().catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ErrorDeApi)
     expect((error as ErrorDeApi).codigo).toBe(codigo)
+  })
+})
+
+describe('panel privado ↔ Apps Script', () => {
+  const PIN = '482916'
+  const CON_PIN = { ...PROPIEDADES_COMPLETAS, PIN_PANEL: PIN }
+
+  function conectarPanel(entorno: Entorno) {
+    conectar(entorno)
+    return crearClientePanel(URL_API)
+  }
+
+  it('con el PIN correcto el panel del servidor pasa la validación del sitio y cuadra con la hoja', async () => {
+    const entorno = crearEntorno({ propiedades: CON_PIN })
+    const panel = await conectarPanel(entorno).obtenerPanel(PIN)
+    expect(panel.invitados.map((invitado) => invitado.nombre)).toEqual([
+      'Familia Pérez López',
+      'Tía Lupe',
+      'Juan y Ana',
+      'Familia Soto',
+    ])
+    expect(calcularTotales(panel.invitados)).toMatchObject({ invitaciones: 4, confirmadas: 1, personas: 3, pendientes: 2 })
+  })
+
+  it('una confirmación nueva aparece en el panel', async () => {
+    const entorno = crearEntorno({ propiedades: CON_PIN })
+    const cliente = conectar(entorno)
+    await cliente.enviarRespuesta('K7M2QX9A', SI)
+    const panel = await crearClientePanel(URL_API).obtenerPanel(PIN)
+    expect(panel.invitados[0]).toMatchObject({
+      estado: 'confirmado',
+      asistentes: 2,
+      nombres: ['Ana Pérez', 'Luis Pérez'],
+      restricciones: 'Sin gluten',
+      fecha: AHORA,
+    })
+  })
+
+  it('los errores del PIN llegan al sitio como ErrorDeApi con los intentos restantes', async () => {
+    const cliente = conectarPanel(crearEntorno({ propiedades: CON_PIN }))
+    const errores: ErrorDeApi[] = []
+    for (let intento = 0; intento < 5; intento++) {
+      errores.push(await cliente.obtenerPanel('000000').then(() => { throw new Error('no falló') }, (error: ErrorDeApi) => error))
+    }
+    expect(errores.map((error) => [error.codigo, error.intentosRestantes])).toEqual([
+      ['pin_incorrecto', 4],
+      ['pin_incorrecto', 3],
+      ['pin_incorrecto', 2],
+      ['pin_incorrecto', 1],
+      ['bloqueado', null],
+    ])
+  })
+
+  it('sin PIN_PANEL el sitio recibe panel_no_configurado', async () => {
+    const cliente = conectarPanel(crearEntorno())
+    await expect(cliente.obtenerPanel(PIN)).rejects.toMatchObject({ codigo: 'panel_no_configurado' })
   })
 })
