@@ -31,14 +31,20 @@ export type CodigoErrorApi =
   | 'datos_invalidos'
   | 'error_servidor'
   | 'sin_conexion'
+  | 'pin_incorrecto'
+  | 'bloqueado'
+  | 'panel_no_configurado'
 
 export class ErrorDeApi extends Error {
   readonly codigo: CodigoErrorApi
+  /** Solo con pin_incorrecto: cuántos intentos quedan antes del bloqueo (null si el servidor no lo dijo). */
+  readonly intentosRestantes: number | null
 
-  constructor(codigo: CodigoErrorApi) {
+  constructor(codigo: CodigoErrorApi, intentosRestantes: number | null = null) {
     super(`API de confirmaciones: ${codigo}`)
     this.name = 'ErrorDeApi'
     this.codigo = codigo
+    this.intentosRestantes = intentosRestantes
   }
 }
 
@@ -53,17 +59,20 @@ const ERRORES_DEL_SERVIDOR: readonly CodigoErrorApi[] = [
   'excede_pases',
   'datos_invalidos',
   'error_servidor',
+  'pin_incorrecto',
+  'bloqueado',
+  'panel_no_configurado',
 ]
 const ESTADOS: readonly EstadoInvitacion[] = ['pendiente', 'confirmado', 'no_asiste']
 /** Apps Script puede tardar varios segundos en "despertar". */
 const ESPERA_MAXIMA_MS = 20_000
 
-const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
+export const esObjeto = (valor: unknown): valor is Record<string, unknown> =>
   typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-const esTexto = (valor: unknown): valor is string => typeof valor === 'string'
-const esEntero = (valor: unknown, minimo: number, maximo: number): boolean =>
+export const esTexto = (valor: unknown): valor is string => typeof valor === 'string'
+export const esEntero = (valor: unknown, minimo: number, maximo: number): boolean =>
   typeof valor === 'number' && Number.isInteger(valor) && valor >= minimo && valor <= maximo
-const esEstado = (valor: unknown): valor is EstadoInvitacion => ESTADOS.includes(valor as EstadoInvitacion)
+export const esEstado = (valor: unknown): valor is EstadoInvitacion => ESTADOS.includes(valor as EstadoInvitacion)
 
 function esRespuestaGuardada(valor: unknown): valor is RespuestaGuardada {
   return (
@@ -109,7 +118,7 @@ function conLimite<T>(promesa: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Hace la petición y devuelve el JSON con ok: true; si no, lanza ErrorDeApi. */
-async function pedir(url: string, opciones: RequestInit): Promise<Record<string, unknown>> {
+export async function pedir(url: string, opciones: RequestInit): Promise<Record<string, unknown>> {
   let respuesta: Response
   try {
     respuesta = await conLimite(fetch(url, opciones), ESPERA_MAXIMA_MS)
@@ -126,7 +135,8 @@ async function pedir(url: string, opciones: RequestInit): Promise<Record<string,
   if (!esObjeto(cuerpo)) throw new ErrorDeApi('error_servidor')
   if (cuerpo.ok === true) return cuerpo
   const conocido = ERRORES_DEL_SERVIDOR.find((codigo) => codigo === cuerpo.error)
-  throw new ErrorDeApi(conocido ?? 'error_servidor')
+  const restantes = esEntero(cuerpo.intentosRestantes, 0, 10) ? (cuerpo.intentosRestantes as number) : null
+  throw new ErrorDeApi(conocido ?? 'error_servidor', restantes)
 }
 
 export function crearClienteApi(urlBase: string): ClienteApi {

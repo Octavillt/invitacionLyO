@@ -49,6 +49,10 @@ La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos banca
 
 **`apps-script/`** es el servidor de confirmaciones: código de Google Apps Script que se instala en la hoja de Google Sheets de los invitados, guarda cada respuesta, avisa a los novios por correo y WhatsApp (con reintentos) y agrega a la hoja el menú "Invitación" que genera los códigos y los links personales. Cómo subirlo y configurarlo: **`docs/configuracion-backend.md`**.
 
+## Panel privado
+
+**`/panel/`** es la página de administración de los novios, protegida con PIN: muestra los totales de las confirmaciones, la lista de invitaciones con filtros por estado, grupo y búsqueda, las restricciones alimentarias y los mensajes, con botones para **recordar por WhatsApp** a los pendientes y **exportar la lista a CSV**. El PIN se configura en Apps Script (`PIN_PANEL`) y el contrato de la API del panel está en **`docs/api-confirmacion.md`**.
+
 ## Hoja de cálculo de invitados
 
 **`docs/plantilla-invitados.xlsx`** es la plantilla que los novios subirán a Google Sheets y llenarán con su lista de invitados (una fila por invitación; las columnas H a P y las hojas "Respuestas" y "Resumen" las llena el sistema). El uso y cada columna se explican en **`docs/hoja-invitados.md`**; para regenerar el archivo tras cambiar `scripts/generar-plantilla-invitados.mjs`, usa `pnpm plantilla`. El repo es público: la plantilla va sin datos de personas.
