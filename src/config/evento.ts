@@ -69,6 +69,8 @@ export interface Evento {
     readonly instruccion: string
     /** "Colores que no": aviso discreto debajo de los muñecos. */
     readonly evitar: string
+    /** Tonos de piel de las figuras: cada una usa el que más contrasta con su prenda. */
+    readonly pieles: readonly string[]
     readonly ella: PaletaVestimenta
     readonly el: PaletaVestimenta
   }
@@ -147,6 +149,8 @@ export const evento = {
     descripcion: 'Nos encantará verte elegante. El azul cielo lo reservamos para la corte nupcial.',
     instruccion: 'Toca un color para ver cómo se vería cada atuendo.',
     evitar: 'Evita el blanco y el marfil: son para la novia.',
+    // Trigueña clara (para ropa oscura) y morena (para ropa clara).
+    pieles: ['#DDA67E', '#9C6440'],
     ella: {
       inicial: 'Azul petróleo',
       colores: [

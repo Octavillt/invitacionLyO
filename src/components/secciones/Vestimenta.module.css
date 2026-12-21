@@ -71,7 +71,8 @@
   height: clamp(210px, 56vw, 290px);
 }
 
-.dibujo [data-prenda] {
+.dibujo [data-prenda],
+.dibujo [data-piel] {
   transition: fill 0.3s ease;
 }
 
@@ -228,6 +229,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dibujo [data-prenda],
+  .dibujo [data-piel],
   .muestra {
     transition: none;
   }
