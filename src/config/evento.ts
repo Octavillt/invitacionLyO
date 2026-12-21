@@ -144,7 +144,7 @@ export const evento = {
   ],
   vestimenta: {
     codigo: 'Formal',
-    descripcion: 'Nos encantará verte elegante; el azul cielo lo reservamos para la corte nupcial.',
+    descripcion: 'Nos encantará verte elegante. El azul cielo lo reservamos para la corte nupcial.',
     instruccion: 'Toca un color para ver cómo se vería cada atuendo.',
     evitar: 'Evita el blanco y el marfil: son para la novia.',
     ella: {

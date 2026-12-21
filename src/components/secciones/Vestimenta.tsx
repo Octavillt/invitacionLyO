@@ -31,7 +31,7 @@ function Paleta({ paleta, quien, grupo, elegido, onElegir, className }: PropsPal
   return (
     <fieldset className={`${styles.paleta} ${className ?? ''}`}>
       <legend className={styles.leyenda}>
-        Colores que sí <span className="solo-lectores">para {quien}</span>
+        Colores que sí <span className={styles.paraQuien}>para {quien}</span>
       </legend>
       <div className={styles.opciones}>
         {paleta.colores.map((color) => (
