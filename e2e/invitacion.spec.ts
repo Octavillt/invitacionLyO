@@ -382,11 +382,18 @@ test.describe('invitación', () => {
       }
     }
     await expect(seccion.getByText('Evita el blanco y el marfil: son para la novia.')).toBeVisible()
+    // Piel cálida que contrasta con la prenda: trigueña clara con ropa oscura, morena con ropa clara.
+    const pielElla = seccion.getByRole('img', { name: /^Ella:/ }).locator('[data-piel]').first()
+    const pielEl = seccion.getByRole('img', { name: /^Él:/ }).locator('[data-piel]').first()
+    await expect(pielElla).toHaveAttribute('fill', '#DDA67E')
+    await expect(pielEl).toHaveAttribute('fill', '#9C6440')
     // Con el dedo (o el mouse): ella en Dorado; él no cambia.
     await paletaElla.getByRole('radio', { name: 'Dorado' }).click()
     await expect(seccion.getByRole('img', { name: 'Ella: vestido largo color Dorado' })).toBeVisible()
     await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#C6A664')
     await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#B9BDC2')
+    await expect(pielElla).toHaveAttribute('fill', '#9C6440')
+    await expect(pielEl).toHaveAttribute('fill', '#9C6440')
     // Con el teclado: flecha a la derecha pasa al siguiente color.
     await paletaElla.getByRole('radio', { name: 'Dorado' }).focus()
     await page.keyboard.press('ArrowRight')
@@ -396,6 +403,7 @@ test.describe('invitación', () => {
     await paletaEl.getByRole('radio', { name: 'Negro' }).click()
     await expect(seccion.getByRole('img', { name: 'Él: traje color Negro' })).toBeVisible()
     await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#1C1C1E')
+    await expect(pielEl).toHaveAttribute('fill', '#DDA67E')
   })
 
   test('el panel privado existe como página estática', async ({ page }) => {

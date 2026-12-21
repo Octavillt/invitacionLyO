@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contraste, tonoDePiel } from '../lib/contraste'
 import { evento, type LugarEvento } from './evento'
 
 // Mismos nombres que el tipo NombreIcono de src/components/decoracion/Icono.tsx.
@@ -99,6 +100,28 @@ describe('src/config/evento.ts', () => {
 
   it('la duración del evento es positiva', () => {
     expect(evento.duracionHoras).toBeGreaterThan(0)
+  })
+
+  it('vestimenta: tonos de piel cálidos (no gris) que contrastan con cada color de las dos paletas', () => {
+    const { pieles, ella, el } = evento.vestimenta
+    // Trigueña clara para ropa oscura y morena para ropa clara.
+    expect(pieles).toEqual(['#DDA67E', '#9C6440'])
+    for (const tono of pieles) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(tono.slice(i, i + 2), 16)) as [number, number, number]
+      // Cálido, como piel: más rojo que verde y más verde que azul (el gris de maniquí no lo cumple).
+      expect(r, tono).toBeGreaterThan(g)
+      expect(g, tono).toBeGreaterThan(b)
+    }
+    const usados = new Set<string>()
+    for (const color of [...ella.colores, ...el.colores]) {
+      const piel = tonoDePiel(color.hex, pieles)
+      usados.add(piel)
+      expect(contraste(piel, color.hex), color.nombre).toBeGreaterThanOrEqual(2)
+    }
+    // La ropa oscura y la clara usan tonos distintos.
+    expect(usados.size).toBe(2)
+    expect(tonoDePiel('#1C1C1E', pieles)).toBe('#DDA67E')
+    expect(tonoDePiel('#D8C8AE', pieles)).toBe('#9C6440')
   })
 
   it('vestimenta: "colores que sí" para ella y para él, sin azules claros (son de la corte nupcial)', () => {
