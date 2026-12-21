@@ -1,30 +1,40 @@
 import { useState } from 'react'
-import { evento } from '../../config/evento'
+import { evento, type PaletaVestimenta } from '../../config/evento'
 import { FiguraEl, FiguraElla } from '../decoracion/Figuras'
 import { Seccion } from '../Seccion'
 import styles from './Vestimenta.module.css'
 
-const { colores } = evento.vestimenta
+/** Hexadecimal del color inicial de una paleta (o el primero si no lo encuentra). */
+const hexInicial = (paleta: PaletaVestimenta): string =>
+  (paleta.colores.find((color) => color.nombre === paleta.inicial) ?? paleta.colores[0])?.hex ?? ''
 
-/** Nombre del color de la paleta para un hexadecimal. */
-const nombreDe = (hex: string): string => colores.find((color) => color.hex === hex)?.nombre ?? ''
+/** Nombre del color de una paleta para un hexadecimal. */
+const nombreDe = (paleta: PaletaVestimenta, hex: string): string =>
+  paleta.colores.find((color) => color.hex === hex)?.nombre ?? ''
 
 interface PropsPaleta {
-  /** Para quién es la paleta: forma el nombre del grupo ("Color para ella"). */
+  paleta: PaletaVestimenta
+  /** Para quién es: completa el nombre del grupo ("Colores que sí para ella"). */
   quien: 'ella' | 'él'
   /** Atributo name de los radios: distinto en cada paleta. */
   grupo: string
   elegido: string
   onElegir: (hex: string) => void
+  className?: string
 }
 
-/** Paleta de colores con radios nativos: flechas del teclado y lectores de pantalla funcionan solos. */
-function Paleta({ quien, grupo, elegido, onElegir }: PropsPaleta) {
+/**
+ * Paleta "Colores que sí": muestra redonda con su nombre visible debajo.
+ * Radios nativos: el dedo, las flechas del teclado y los lectores de pantalla funcionan solos.
+ */
+function Paleta({ paleta, quien, grupo, elegido, onElegir, className }: PropsPaleta) {
   return (
-    <fieldset className={styles.paleta}>
-      <legend className="solo-lectores">Color para {quien}</legend>
+    <fieldset className={`${styles.paleta} ${className ?? ''}`}>
+      <legend className={styles.leyenda}>
+        Colores que sí <span className={styles.paraQuien}>para {quien}</span>
+      </legend>
       <div className={styles.opciones}>
-        {colores.map((color) => (
+        {paleta.colores.map((color) => (
           <label key={color.hex} className={styles.opcion}>
             <input
               type="radio"
@@ -35,7 +45,7 @@ function Paleta({ quien, grupo, elegido, onElegir }: PropsPaleta) {
               className={styles.radio}
             />
             <span className={styles.muestra} style={{ backgroundColor: color.hex }} data-muestra={color.hex} aria-hidden="true" />
-            <span className="solo-lectores">{color.nombre}</span>
+            <span className={styles.nombre}>{color.nombre}</span>
           </label>
         ))}
       </div>
@@ -43,10 +53,11 @@ function Paleta({ quien, grupo, elegido, onElegir }: PropsPaleta) {
   )
 }
 
-/** Código de vestimenta con muñecos que se pintan con el color elegido de la paleta. */
+/** Código de vestimenta: figuras que se pintan con el color elegido en su paleta "Colores que sí". */
 export function Vestimenta() {
-  const [ella, setElla] = useState<string>(colores[0]?.hex ?? '')
-  const [el, setEl] = useState<string>(colores[1]?.hex ?? colores[0]?.hex ?? '')
+  const { ella: paletaElla, el: paletaEl } = evento.vestimenta
+  const [ella, setElla] = useState<string>(() => hexInicial(paletaElla))
+  const [el, setEl] = useState<string>(() => hexInicial(paletaEl))
 
   return (
     <Seccion id="vestimenta" titulo="Código de vestimenta" fondo="gris">
@@ -55,27 +66,24 @@ export function Vestimenta() {
       <div className={styles.probador}>
         <p className={styles.instruccion}>{evento.vestimenta.instruccion}</p>
         <div className={styles.figuras}>
-          <div className={styles.columna}>
-            <figure className={styles.figura}>
-              <FiguraElla color={ella} etiqueta={`Ella: vestido largo color ${nombreDe(ella)}`} className={styles.dibujo} />
-              <figcaption className={styles.pie}>
-                <span className={styles.quien}>Ella</span>
-                <span className={styles.color}>{nombreDe(ella)}</span>
-              </figcaption>
-            </figure>
-            <Paleta quien="ella" grupo="color-ella" elegido={ella} onElegir={setElla} />
-          </div>
-          <div className={styles.columna}>
-            <figure className={styles.figura}>
-              <FiguraEl color={el} etiqueta={`Él: traje color ${nombreDe(el)}`} className={styles.dibujo} />
-              <figcaption className={styles.pie}>
-                <span className={styles.quien}>Él</span>
-                <span className={styles.color}>{nombreDe(el)}</span>
-              </figcaption>
-            </figure>
-            <Paleta quien="él" grupo="color-el" elegido={el} onElegir={setEl} />
-          </div>
+          <figure className={`${styles.figura} ${styles.figuraElla}`}>
+            <FiguraElla color={ella} etiqueta={`Ella: vestido largo color ${nombreDe(paletaElla, ella)}`} className={styles.dibujo} />
+            <figcaption className={styles.pie}>
+              <span className={styles.quien}>Ella</span>
+              <span className={styles.color}>{nombreDe(paletaElla, ella)}</span>
+            </figcaption>
+          </figure>
+          <figure className={`${styles.figura} ${styles.figuraEl}`}>
+            <FiguraEl color={el} etiqueta={`Él: traje color ${nombreDe(paletaEl, el)}`} className={styles.dibujo} />
+            <figcaption className={styles.pie}>
+              <span className={styles.quien}>Él</span>
+              <span className={styles.color}>{nombreDe(paletaEl, el)}</span>
+            </figcaption>
+          </figure>
+          <Paleta paleta={paletaElla} quien="ella" grupo="color-ella" elegido={ella} onElegir={setElla} className={styles.paletaElla} />
+          <Paleta paleta={paletaEl} quien="él" grupo="color-el" elegido={el} onElegir={setEl} className={styles.paletaEl} />
         </div>
+        <p className={styles.evitar}>{evento.vestimenta.evitar}</p>
       </div>
     </Seccion>
   )

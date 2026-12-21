@@ -16,12 +16,12 @@ test.describe('accesibilidad (WCAG 2.1 AA)', () => {
     expect(resumen).toEqual([])
   })
 
-  test('con los datos bancarios desplegados y otro color elegido tampoco hay infracciones', async ({ page }) => {
+  test('con el apoyo económico desplegado y otro color elegido tampoco hay infracciones', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
-    await page.getByRole('group', { name: 'Color para ella' }).getByRole('radio', { name: 'Rosa palo' }).click()
-    await page.getByRole('button', { name: 'Ver datos bancarios' }).click()
+    await page.getByRole('group', { name: 'Colores que sí para ella' }).getByRole('radio', { name: 'Negro' }).click()
+    await page.getByRole('button', { name: 'Apoyo económico' }).click()
     await expect(page.getByRole('button', { name: 'Copiar CLABE' })).toBeVisible()
     const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     const resumen = resultado.violations.map((v) => ({

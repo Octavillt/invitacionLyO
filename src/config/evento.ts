@@ -29,6 +29,13 @@ export interface ColorVestimenta {
   readonly hex: string
 }
 
+/** Paleta "Colores que sí" de una figura. */
+export interface PaletaVestimenta {
+  /** Nombre del color con el que empieza la figura (debe estar en `colores`). */
+  readonly inicial: string
+  readonly colores: readonly ColorVestimenta[]
+}
+
 /** Contacto de WhatsApp para el pie de página. */
 export interface ContactoWhatsApp {
   readonly nombre: string
@@ -60,7 +67,10 @@ export interface Evento {
     readonly descripcion: string
     /** Indicación sobre los muñecos ("Toca un color…"). */
     readonly instruccion: string
-    readonly colores: readonly ColorVestimenta[]
+    /** "Colores que no": aviso discreto debajo de los muñecos. */
+    readonly evitar: string
+    readonly ella: PaletaVestimenta
+    readonly el: PaletaVestimenta
   }
   /** Sección Regalos (discreta, al final). Los datos bancarios van por variables de entorno. */
   readonly regalos: {
@@ -68,9 +78,10 @@ export interface Evento {
     readonly texto: string
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
-    /** Solo se muestra si hay datos bancarios configurados. */
-    readonly textoTransferencia: string
-    readonly botonDatos: string
+    /** Texto dentro del desplegable de apoyo económico, antes de los datos bancarios. */
+    readonly textoApoyo: string
+    /** Botón que despliega el apoyo económico (solo si hay datos bancarios). */
+    readonly botonApoyo: string
   }
   readonly confirmacion: {
     readonly fechaLimite: string
@@ -133,22 +144,38 @@ export const evento = {
   ],
   vestimenta: {
     codigo: 'Formal',
-    descripcion: 'Nos encantará verte elegante. Te sugerimos tonos suaves; el azul cielo lo reservamos para la corte nupcial.',
+    descripcion: 'Nos encantará verte elegante. El azul cielo lo reservamos para la corte nupcial.',
     instruccion: 'Toca un color para ver cómo se vería cada atuendo.',
-    colores: [
-      { nombre: 'Gris perla', hex: '#D9DEE4' },
-      { nombre: 'Arena', hex: '#C9B8A6' },
-      { nombre: 'Salvia', hex: '#B7C4B0' },
-      { nombre: 'Rosa palo', hex: '#D8C3C8' },
-    ],
+    evitar: 'Evita el blanco y el marfil: son para la novia.',
+    ella: {
+      inicial: 'Azul petróleo',
+      colores: [
+        { nombre: 'Azul marino', hex: '#1F2E4D' },
+        { nombre: 'Azul petróleo', hex: '#1F4E5A' },
+        { nombre: 'Dorado', hex: '#C6A664' },
+        { nombre: 'Plateado', hex: '#BFC3C8' },
+        { nombre: 'Gris oscuro', hex: '#4A4E54' },
+        { nombre: 'Negro', hex: '#1C1C1E' },
+      ],
+    },
+    el: {
+      inicial: 'Gris claro',
+      colores: [
+        { nombre: 'Azul marino', hex: '#1F2E4D' },
+        { nombre: 'Gris claro', hex: '#B9BDC2' },
+        { nombre: 'Gris oscuro', hex: '#4A4E54' },
+        { nombre: 'Beige', hex: '#D8C8AE' },
+        { nombre: 'Negro', hex: '#1C1C1E' },
+      ],
+    },
   },
   regalos: {
     titulo: 'Regalos',
     texto: 'Tu presencia es nuestro mejor regalo. Si además deseas tener un detalle con nosotros, te lo agradeceremos de corazón.',
     lluviaDeSobres: true,
     textoSobres: 'El día de la boda habrá lluvia de sobres.',
-    textoTransferencia: 'Si lo prefieres, también puedes hacerlo por transferencia o depósito.',
-    botonDatos: 'Ver datos bancarios',
+    textoApoyo: 'Si no puedes acompañarnos o prefieres hacerlo a distancia, puedes apoyarnos por transferencia o depósito a esta cuenta.',
+    botonApoyo: 'Apoyo económico',
   },
   confirmacion: {
     fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',

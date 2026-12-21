@@ -270,7 +270,7 @@ test.describe('invitación', () => {
     expect(respuesta.headers()['content-type']).toContain('image/jpeg')
   })
 
-  test('regalos: discreto, al final, y los datos bancarios se despliegan y se copian', async ({ page, context }) => {
+  test('regalos: discreto, al final, y el apoyo económico se despliega y se copia', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -296,15 +296,17 @@ test.describe('invitación', () => {
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
     expect(tamañoTitulo).toBeLessThan(tamañoOtro)
     await expect(seccion.getByText('El día de la boda habrá lluvia de sobres.')).toBeVisible()
-    // Los datos empiezan ocultos.
-    const boton = seccion.getByRole('button', { name: 'Ver datos bancarios' })
+    // El apoyo económico (texto y datos) empieza oculto.
+    const boton = seccion.getByRole('button', { name: 'Apoyo económico' })
     await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeHidden()
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
     const medidaBoton = await boton.boundingBox()
     expect(medidaBoton?.height ?? 0).toBeGreaterThanOrEqual(44)
     // Al desplegar aparecen y se pueden copiar.
     await boton.click()
     await expect(boton).toHaveAttribute('aria-expanded', 'true')
+    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
     await expect(seccion.getByText('Banco de Ejemplo')).toBeVisible()
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeVisible()
     await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
@@ -316,13 +318,13 @@ test.describe('invitación', () => {
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
   })
 
-  test('vestimenta: los muñecos cambian de color al elegir en cada paleta', async ({ page }) => {
+  test('vestimenta: "colores que sí" con nombre, y los muñecos cambian de color', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     const seccion = page.locator('section#vestimenta')
     await seccion.scrollIntoViewIfNeeded()
-    const ella = seccion.getByRole('img', { name: 'Ella: vestido largo color Gris perla' })
-    const el = seccion.getByRole('img', { name: 'Él: traje color Arena' })
+    const ella = seccion.getByRole('img', { name: 'Ella: vestido largo color Azul petróleo' })
+    const el = seccion.getByRole('img', { name: 'Él: traje color Gris claro' })
     await expect(ella).toBeVisible()
     await expect(el).toBeVisible()
     // Los dos muñecos van lado a lado, dentro de la pantalla y con buen tamaño.
@@ -336,28 +338,49 @@ test.describe('invitación', () => {
     const ancho = page.viewportSize()?.width ?? 0
     expect(cajaElla.x).toBeGreaterThanOrEqual(12)
     expect(cajaEl.x + cajaEl.width).toBeLessThanOrEqual(ancho - 12)
-    // Cada muestra de color es fácil de tocar (al menos 40 × 40).
-    const paletaElla = seccion.getByRole('group', { name: 'Color para ella' })
-    const paletaEl = seccion.getByRole('group', { name: 'Color para él' })
-    for (const nombre of ['Gris perla', 'Arena', 'Salvia', 'Rosa palo']) {
+    // Paletas "Colores que sí" con el nombre visible de cada color; cada opción es fácil de tocar.
+    const paletaElla = seccion.getByRole('group', { name: 'Colores que sí para ella' })
+    const paletaEl = seccion.getByRole('group', { name: 'Colores que sí para él' })
+    await expect(paletaElla.getByText(/colores que sí/i)).toBeVisible()
+    // En celular las dos paletas van debajo de las figuras: cada una dice para quién es.
+    await expect(paletaElla.getByText('para ella', { exact: true })).toBeVisible()
+    await expect(paletaEl.getByText('para él', { exact: true })).toBeVisible()
+    for (const nombre of ['Azul marino', 'Azul petróleo', 'Dorado', 'Plateado', 'Gris oscuro', 'Negro']) {
+      await expect(paletaElla.getByText(nombre, { exact: true })).toBeVisible()
       const medida = await paletaElla.getByRole('radio', { name: nombre }).boundingBox()
       expect(medida?.width ?? 0, nombre).toBeGreaterThanOrEqual(40)
       expect(medida?.height ?? 0, nombre).toBeGreaterThanOrEqual(40)
     }
-    // Con el dedo (o el mouse): ella en Salvia; él no cambia.
-    await paletaElla.getByRole('radio', { name: 'Salvia' }).click()
-    await expect(seccion.getByRole('img', { name: 'Ella: vestido largo color Salvia' })).toBeVisible()
-    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#B7C4B0')
-    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#C9B8A6')
+    for (const nombre of ['Azul marino', 'Gris claro', 'Gris oscuro', 'Beige', 'Negro']) {
+      await expect(paletaEl.getByText(nombre, { exact: true })).toBeVisible()
+    }
+    // Los nombres de los colores no se encimen ni se salgan de la tarjeta.
+    const probador = await paletaElla.evaluate((el) => {
+      const tarjeta = el.closest('section')?.getBoundingClientRect()
+      const etiquetas = [...el.querySelectorAll('label')].map((l) => l.getBoundingClientRect())
+      return { tarjeta: tarjeta ? { x: tarjeta.x, w: tarjeta.width } : null, etiquetas: etiquetas.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })) }
+    })
+    for (const [n, a] of probador.etiquetas.entries()) {
+      for (const b of probador.etiquetas.slice(n + 1)) {
+        const enciman = a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1
+        expect(enciman).toBe(false)
+      }
+    }
+    await expect(seccion.getByText('Evita el blanco y el marfil: son para la novia.')).toBeVisible()
+    // Con el dedo (o el mouse): ella en Dorado; él no cambia.
+    await paletaElla.getByRole('radio', { name: 'Dorado' }).click()
+    await expect(seccion.getByRole('img', { name: 'Ella: vestido largo color Dorado' })).toBeVisible()
+    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#C6A664')
+    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#B9BDC2')
     // Con el teclado: flecha a la derecha pasa al siguiente color.
-    await paletaElla.getByRole('radio', { name: 'Salvia' }).focus()
+    await paletaElla.getByRole('radio', { name: 'Dorado' }).focus()
     await page.keyboard.press('ArrowRight')
-    await expect(paletaElla.getByRole('radio', { name: 'Rosa palo' })).toBeChecked()
-    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#D8C3C8')
-    // Él en Salvia.
-    await paletaEl.getByRole('radio', { name: 'Salvia' }).click()
-    await expect(seccion.getByRole('img', { name: 'Él: traje color Salvia' })).toBeVisible()
-    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#B7C4B0')
+    await expect(paletaElla.getByRole('radio', { name: 'Plateado' })).toBeChecked()
+    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#BFC3C8')
+    // Él en Negro.
+    await paletaEl.getByRole('radio', { name: 'Negro' }).click()
+    await expect(seccion.getByRole('img', { name: 'Él: traje color Negro' })).toBeVisible()
+    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#1C1C1E')
   })
 
   test('el panel privado existe como página estática', async ({ page }) => {
