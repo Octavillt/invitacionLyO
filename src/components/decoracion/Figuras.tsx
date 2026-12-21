@@ -1,28 +1,32 @@
 interface PropsFigura {
   /** Color de la prenda principal (hexadecimal de la paleta). */
   color: string
+  /** Tono de piel (cabeza, cuello, brazos, manos y pierna), elegido para contrastar con la prenda. */
+  piel: string
   /** Nombre accesible del dibujo, p. ej. "Ella: vestido largo color Dorado". */
   etiqueta: string
   className?: string
 }
 
-export function FiguraElla({ color, etiqueta, className }: PropsFigura) {
+export function FiguraElla({ color, piel, etiqueta, className }: PropsFigura) {
   return (
     <svg viewBox="0 0 120 300" role="img" aria-label={etiqueta} className={className}>
       <ellipse cx="60" cy="292" rx="34" ry="5" fill="#3E4750" fillOpacity={0.08} />
       <g stroke="#3E4750" strokeOpacity={0.45} strokeWidth={1.2} strokeLinejoin="round" strokeLinecap="round">
         {/* Cuello, hombros y brazo que sostiene el bolso. */}
         <path
-          fill="#E6EAEE"
+          data-piel
+          fill={piel}
           d="M88 64 Q86 57 81 56 L70 53 Q64 51 66 38 H55 Q56 51 50 53 L39 56
              Q33 57 32 67 L27 106 Q22 121 21 146 L18 152 Q17 157 23 160 L27 149
              Q29 131 36 109 L41 77 Q60 105 79 76"
         />
-        <path fill="#E6EAEE" d="M48 25 C48 6 74 6 74 25 C74 35 66 44 61 44 S48 35 48 25 Z" />
+        <path data-piel fill={piel} d="M48 25 C48 6 74 6 74 25 C74 35 66 44 61 44 S48 35 48 25 Z" />
 
         {/* Pierna adelantada y sandalia de tacón detrás de la abertura. */}
         <path
-          fill="#E6EAEE"
+          data-piel
+          fill={piel}
           d="M56 148 H78 Q75 183 78 203 C83 223 79 241 81 265 Q82 275 91 282
              Q95 286 88 286 L82 285 L74 274 Q71 272 74 265 C74 241 64 225 66 206 Z"
         />
@@ -51,12 +55,12 @@ export function FiguraElla({ color, etiqueta, className }: PropsFigura) {
              C43 47 53 44 51 30 Q62 26 66 18 Z"
         />
         {/* Mano en la cintura y bolso de sobre. */}
-        <path fill="#E6EAEE" d="M79 76 L93 102 L78 116 Q71 119 69 127 Q69 130 72 128 L80 123
+        <path data-piel fill={piel} d="M79 76 L93 102 L78 116 Q71 119 69 127 Q69 130 72 128 L80 123
                                 Q95 115 101 106 Q103 104 102 101 L88 64" />
         <g transform="rotate(12 22 158)">
           <rect x="9" y="151" width="26" height="14" rx="2" fill="#C8A96A" />
           <path fill="none" d="M10 152 L22 159 L34 152" />
-          <path fill="#E6EAEE" d="M20 148 Q17 153 22 155 Q26 156 26 149" />
+          <path data-piel fill={piel} d="M20 148 Q17 153 22 155 Q26 156 26 149" />
         </g>
       </g>
       {/* Pliegues y reflejos satinados sin contorno. */}
@@ -79,13 +83,13 @@ export function FiguraElla({ color, etiqueta, className }: PropsFigura) {
   )
 }
 
-export function FiguraEl({ color, etiqueta, className }: PropsFigura) {
+export function FiguraEl({ color, piel, etiqueta, className }: PropsFigura) {
   return (
     <svg viewBox="0 0 120 300" role="img" aria-label={etiqueta} className={className}>
       <ellipse cx="60" cy="292" rx="34" ry="5" fill="#3E4750" fillOpacity={0.08} />
       <g stroke="#3E4750" strokeOpacity={0.45} strokeWidth={1.2} strokeLinejoin="round" strokeLinecap="round">
-        <path fill="#E6EAEE" d="M52 35 L51 53 L60 60 L69 53 L68 35 Z" />
-        <path fill="#E6EAEE" d="M47 23 C47 4 73 4 73 23 L71 35 Q65 44 60 44 Q55 44 49 35 Z" />
+        <path data-piel fill={piel} d="M52 35 L51 53 L60 60 L69 53 L68 35 Z" />
+        <path data-piel fill={piel} d="M47 23 C47 4 73 4 73 23 L71 35 Q65 44 60 44 Q55 44 49 35 Z" />
         <path fill="#3E4750" d="M47 29 Q43 16 49 13 C52 6 64 6 75 11 L72 15 Q76 19 73 29 L70 18
                                 Q59 23 50 19 Z" />
 
@@ -98,7 +102,7 @@ export function FiguraEl({ color, etiqueta, className }: PropsFigura) {
           d="M37 136 H83 L84 276 Q75 279 66 276 L60 162 L54 276 Q45 279 36 276 Z"
         />
         {/* Manos, puños y mangas. */}
-        <path fill="#E6EAEE" d="M20 149 Q17 163 24 172 Q28 176 28 169 L29 150 Z
+        <path data-piel fill={piel} d="M20 149 Q17 163 24 172 Q28 176 28 169 L29 150 Z
                                 M100 149 Q103 163 96 172 Q92 176 92 169 L91 150 Z" />
         <path fill="#FFFFFF" d="M19 147 L30 148 V154 L19 153 Z M101 147 L90 148 V154 L101 153 Z" />
         <path
