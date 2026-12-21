@@ -1,11 +1,11 @@
 /**
- * Datos bancarios de la tarjeta de "Apoyo económico".
+ * Datos bancarios de la sección Regalos.
  * El repo es público: ningún número de cuenta, CLABE o tarjeta se escribe en el
  * código. Se leen de variables de entorno (VITE_APOYO_*) que los novios
  * configuran en el hosting al compilar. Ver docs/apoyo-economico.md.
  */
 
-/** Datos válidos para mostrar la tarjeta de apoyo económico. */
+/** Datos bancarios válidos para la sección Regalos. */
 export interface ApoyoEconomico {
   banco: string
   titular: string
@@ -40,7 +40,7 @@ const esTarjetaValida = (digitos: string): boolean => digitos.length === 16
 /**
  * Lee y valida los datos bancarios del entorno. Devuelve null si falta el
  * banco o el titular, o si no queda ningún número válido: sin datos no hay
- * tarjeta (y ningún número inválido aparece en el objeto).
+ * botón para desplegarlos (y ningún número inválido aparece en el objeto).
  */
 export function leerApoyoEconomico(entorno: Entorno): ApoyoEconomico | null {
   const banco = leerTexto(entorno.VITE_APOYO_BANCO)

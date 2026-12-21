@@ -5,10 +5,10 @@ import { Detalles } from './components/secciones/Detalles'
 import { FotoInterludio } from './components/secciones/FotoInterludio'
 import { Galeria } from './components/secciones/Galeria'
 import { Itinerario } from './components/secciones/Itinerario'
-import { MesaRegalos } from './components/secciones/MesaRegalos'
 import { NuestraHistoria } from './components/secciones/NuestraHistoria'
 import { Pie } from './components/secciones/Pie'
 import { Portada } from './components/secciones/Portada'
+import { Regalos } from './components/secciones/Regalos'
 import { ProveedorInvitacion } from './components/ProveedorInvitacion'
 import { Vestimenta } from './components/secciones/Vestimenta'
 
@@ -25,9 +25,9 @@ export default function App() {
         <Itinerario />
         <Vestimenta />
         <FotoInterludio />
-        <MesaRegalos />
         <Galeria />
         <Confirmacion />
+        <Regalos />
       </main>
       <Pie />
     </ProveedorInvitacion>

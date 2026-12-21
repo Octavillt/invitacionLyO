@@ -3,7 +3,7 @@ import { useAparecer } from '../../hooks/useAparecer'
 import styles from './FotoInterludio.module.css'
 
 /**
- * Foto de los novios entre "Código de vestimenta" y "Mesa de regalos", con marco blanco.
+ * Foto de los novios entre "Código de vestimenta" y "Galería", con marco blanco.
  * La banda pasa del gris de la sección anterior al marfil de la siguiente.
  */
 export function FotoInterludio() {

@@ -16,6 +16,22 @@ test.describe('accesibilidad (WCAG 2.1 AA)', () => {
     expect(resumen).toEqual([])
   })
 
+  test('con los datos bancarios desplegados y otro color elegido tampoco hay infracciones', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await page.getByRole('group', { name: 'Color para ella' }).getByRole('radio', { name: 'Rosa palo' }).click()
+    await page.getByRole('button', { name: 'Ver datos bancarios' }).click()
+    await expect(page.getByRole('button', { name: 'Copiar CLABE' })).toBeVisible()
+    const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    const resumen = resultado.violations.map((v) => ({
+      regla: v.id,
+      impacto: v.impact,
+      nodos: v.nodes.map((n) => n.target.join(' ')).slice(0, 5),
+    }))
+    expect(resumen).toEqual([])
+  })
+
   test('el panel no tiene infracciones de axe', async ({ page }) => {
     await page.goto('/panel/')
     const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
