@@ -128,7 +128,7 @@ describe('src/config/evento.ts', () => {
       }
     }
     expect('colores' in evento.vestimenta).toBe(false)
-    expect(evento.vestimenta.descripcion).toContain('el azul cielo lo reservamos para la corte nupcial')
+    expect(evento.vestimenta.descripcion).toBe('Nos encantará verte elegante. El azul cielo lo reservamos para la corte nupcial.')
     expect(evento.vestimenta.descripcion).not.toContain('tonos suaves')
     expect(evento.vestimenta.evitar).toBe('Evita el blanco y el marfil: son para la novia.')
     expect(evento.vestimenta.instruccion.trim()).not.toBe('')

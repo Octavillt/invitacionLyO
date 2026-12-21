@@ -342,6 +342,9 @@ test.describe('invitación', () => {
     const paletaElla = seccion.getByRole('group', { name: 'Colores que sí para ella' })
     const paletaEl = seccion.getByRole('group', { name: 'Colores que sí para él' })
     await expect(paletaElla.getByText(/colores que sí/i)).toBeVisible()
+    // En celular las dos paletas van debajo de las figuras: cada una dice para quién es.
+    await expect(paletaElla.getByText('para ella', { exact: true })).toBeVisible()
+    await expect(paletaEl.getByText('para él', { exact: true })).toBeVisible()
     for (const nombre of ['Azul marino', 'Azul petróleo', 'Dorado', 'Plateado', 'Gris oscuro', 'Negro']) {
       await expect(paletaElla.getByText(nombre, { exact: true })).toBeVisible()
       const medida = await paletaElla.getByRole('radio', { name: nombre }).boundingBox()
