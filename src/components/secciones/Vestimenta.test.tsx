@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { evento } from '../../config/evento'
+import { tonoDePiel } from '../../lib/contraste'
 import { Vestimenta } from './Vestimenta'
 
 const { ella: paletaElla, el: paletaEl } = evento.vestimenta
@@ -8,6 +9,13 @@ const { ella: paletaElla, el: paletaEl } = evento.vestimenta
 /** Colores de relleno de todas las piezas de una prenda (vestido o traje). */
 const rellenos = (contenedor: HTMLElement, prenda: 'vestido' | 'traje'): string[] =>
   [...contenedor.querySelectorAll(`[data-prenda="${prenda}"]`)].map((pieza) => pieza.getAttribute('fill') ?? '')
+
+/** Colores de relleno de las partes de piel (cabeza, cuello, brazos, manos, pierna) de una figura. */
+const piel = (figura: RegExp): string[] =>
+  [...screen.getByRole('img', { name: figura }).querySelectorAll('[data-piel]')].map((parte) => parte.getAttribute('fill') ?? '')
+const pielElla = () => piel(/^Ella:/)
+const pielEl = () => piel(/^Él:/)
+const tono = (hex: string) => tonoDePiel(hex, evento.vestimenta.pieles)
 
 const grupoElla = () => screen.getByRole('group', { name: 'Colores que sí para ella' })
 const grupoEl = () => screen.getByRole('group', { name: 'Colores que sí para él' })
@@ -105,6 +113,27 @@ describe('Vestimenta', () => {
     expect(new Set(rellenos(container, 'traje'))).toEqual(new Set(['#1C1C1E']))
     expect(new Set(rellenos(container, 'vestido'))).toEqual(new Set(['#1F4E5A']))
     expect(container.querySelectorAll('figcaption')[1]).toHaveTextContent('Negro')
+  })
+
+  it('la piel de cada figura no es gris, contrasta con su prenda y cambia al cambiar el color', () => {
+    const { container } = render(<Vestimenta />)
+    expect(pielElla().length).toBeGreaterThanOrEqual(4)
+    expect(pielEl().length).toBeGreaterThanOrEqual(2)
+    // Ya no queda ninguna pieza en gris de maniquí.
+    expect(container.querySelector('[fill="#E6EAEE"]')).toBeNull()
+    // Al inicio: ella en Azul petróleo (oscuro) y él en Gris claro (claro), con tonos distintos.
+    expect(new Set(pielElla())).toEqual(new Set([tono('#1F4E5A')]))
+    expect(new Set(pielEl())).toEqual(new Set([tono('#B9BDC2')]))
+    expect(tono('#1F4E5A')).not.toBe(tono('#B9BDC2'))
+    // Ella en Dorado (claro): cambia su piel; la de él no.
+    fireEvent.click(within(grupoElla()).getByRole('radio', { name: 'Dorado' }))
+    expect(new Set(pielElla())).toEqual(new Set([tono('#C6A664')]))
+    expect(tono('#C6A664')).not.toBe(tono('#1F4E5A'))
+    expect(new Set(pielEl())).toEqual(new Set([tono('#B9BDC2')]))
+    // Él en Negro (oscuro): cambia su piel.
+    fireEvent.click(within(grupoEl()).getByRole('radio', { name: 'Negro' }))
+    expect(new Set(pielEl())).toEqual(new Set([tono('#1C1C1E')]))
+    expect(tono('#1C1C1E')).not.toBe(tono('#B9BDC2'))
   })
 
   it('un mismo nombre de color (Azul marino) en las dos paletas no se mezcla', () => {

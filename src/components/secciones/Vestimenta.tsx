@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { evento, type PaletaVestimenta } from '../../config/evento'
+import { tonoDePiel } from '../../lib/contraste'
 import { FiguraEl, FiguraElla } from '../decoracion/Figuras'
 import { Seccion } from '../Seccion'
 import styles from './Vestimenta.module.css'
@@ -67,14 +68,24 @@ export function Vestimenta() {
         <p className={styles.instruccion}>{evento.vestimenta.instruccion}</p>
         <div className={styles.figuras}>
           <figure className={`${styles.figura} ${styles.figuraElla}`}>
-            <FiguraElla color={ella} etiqueta={`Ella: vestido largo color ${nombreDe(paletaElla, ella)}`} className={styles.dibujo} />
+            <FiguraElla
+              color={ella}
+              piel={tonoDePiel(ella, evento.vestimenta.pieles)}
+              etiqueta={`Ella: vestido largo color ${nombreDe(paletaElla, ella)}`}
+              className={styles.dibujo}
+            />
             <figcaption className={styles.pie}>
               <span className={styles.quien}>Ella</span>
               <span className={styles.color}>{nombreDe(paletaElla, ella)}</span>
             </figcaption>
           </figure>
           <figure className={`${styles.figura} ${styles.figuraEl}`}>
-            <FiguraEl color={el} etiqueta={`Él: traje color ${nombreDe(paletaEl, el)}`} className={styles.dibujo} />
+            <FiguraEl
+              color={el}
+              piel={tonoDePiel(el, evento.vestimenta.pieles)}
+              etiqueta={`Él: traje color ${nombreDe(paletaEl, el)}`}
+              className={styles.dibujo}
+            />
             <figcaption className={styles.pie}>
               <span className={styles.quien}>Él</span>
               <span className={styles.color}>{nombreDe(paletaEl, el)}</span>
