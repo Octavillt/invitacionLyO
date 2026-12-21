@@ -79,7 +79,7 @@ describe('App', () => {
     for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
   })
 
-  it('entre "Código de vestimenta" y "Galería" va una foto de los novios', () => {
+  it('entre "Itinerario" y "Código de vestimenta" va una foto de los novios', () => {
     const { container } = render(<App />)
     expect(evento.textosFotos.interludio).toBe('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
     const img = screen.getByAltText(evento.textosFotos.interludio)
@@ -87,12 +87,12 @@ describe('App', () => {
     expect(img).toHaveAttribute('width', '639')
     expect(img).toHaveAttribute('height', '426')
     expect(img).toHaveAttribute('loading', 'lazy')
+    const itinerario = container.querySelector('section#itinerario') as Element
     const vestimenta = container.querySelector('section#vestimenta') as Element
-    const galeria = container.querySelector('section#galeria') as Element
-    expect(vestimenta.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(galeria.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    expect(itinerario.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(vestimenta.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     // Va entre las dos secciones, no dentro de ninguna.
-    expect(vestimenta.contains(img) || galeria.contains(img)).toBe(false)
+    expect(itinerario.contains(img) || vestimenta.contains(img)).toBe(false)
   })
 
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
