@@ -46,8 +46,11 @@ describe('src/config/evento.ts', () => {
     expect(evento.regalos.texto).toContain('Tu presencia es nuestro mejor regalo')
     expect(evento.regalos.lluviaDeSobres).toBe(true)
     expect(evento.regalos.textoSobres).toBe('El día de la boda habrá lluvia de sobres.')
-    expect(evento.regalos.textoTransferencia.trim()).not.toBe('')
-    expect(evento.regalos.botonDatos).toBe('Ver datos bancarios')
+    expect(evento.regalos.botonApoyo).toBe('Apoyo económico')
+    // El apoyo económico es sobre todo para quien no podrá asistir.
+    expect(evento.regalos.textoApoyo).toContain('Si no puedes acompañarnos')
+    expect('botonDatos' in evento.regalos).toBe(false)
+    expect('textoTransferencia' in evento.regalos).toBe(false)
     expect(JSON.stringify(evento)).not.toMatch(/\d{16,18}/)
   })
 
@@ -98,15 +101,36 @@ describe('src/config/evento.ts', () => {
     expect(evento.duracionHoras).toBeGreaterThan(0)
   })
 
-  it('la paleta de vestimenta: cada color con nombre único y hexadecimal', () => {
-    expect(evento.vestimenta.colores).toEqual([
-      { nombre: 'Gris perla', hex: '#D9DEE4' },
-      { nombre: 'Arena', hex: '#C9B8A6' },
-      { nombre: 'Salvia', hex: '#B7C4B0' },
-      { nombre: 'Rosa palo', hex: '#D8C3C8' },
+  it('vestimenta: "colores que sí" para ella y para él, sin azules claros (son de la corte nupcial)', () => {
+    expect(evento.vestimenta.ella.colores).toEqual([
+      { nombre: 'Azul marino', hex: '#1F2E4D' },
+      { nombre: 'Azul petróleo', hex: '#1F4E5A' },
+      { nombre: 'Dorado', hex: '#C6A664' },
+      { nombre: 'Plateado', hex: '#BFC3C8' },
+      { nombre: 'Gris oscuro', hex: '#4A4E54' },
+      { nombre: 'Negro', hex: '#1C1C1E' },
     ])
-    for (const color of evento.vestimenta.colores) expect(color.hex).toMatch(/^#[0-9A-Fa-f]{6}$/)
-    expect(new Set(evento.vestimenta.colores.map((color) => color.nombre)).size).toBe(evento.vestimenta.colores.length)
+    expect(evento.vestimenta.el.colores).toEqual([
+      { nombre: 'Azul marino', hex: '#1F2E4D' },
+      { nombre: 'Gris claro', hex: '#B9BDC2' },
+      { nombre: 'Gris oscuro', hex: '#4A4E54' },
+      { nombre: 'Beige', hex: '#D8C8AE' },
+      { nombre: 'Negro', hex: '#1C1C1E' },
+    ])
+    expect(evento.vestimenta.ella.inicial).toBe('Azul petróleo')
+    expect(evento.vestimenta.el.inicial).toBe('Gris claro')
+    for (const paleta of [evento.vestimenta.ella, evento.vestimenta.el]) {
+      expect(paleta.colores.map((color) => color.nombre)).toContain(paleta.inicial)
+      expect(new Set(paleta.colores.map((color) => color.nombre)).size).toBe(paleta.colores.length)
+      for (const color of paleta.colores) {
+        expect(color.hex).toMatch(/^#[0-9A-Fa-f]{6}$/)
+        expect(color.nombre).not.toMatch(/celeste|azul claro|azul cielo/i)
+      }
+    }
+    expect('colores' in evento.vestimenta).toBe(false)
+    expect(evento.vestimenta.descripcion).toContain('el azul cielo lo reservamos para la corte nupcial')
+    expect(evento.vestimenta.descripcion).not.toContain('tonos suaves')
+    expect(evento.vestimenta.evitar).toBe('Evita el blanco y el marfil: son para la novia.')
     expect(evento.vestimenta.instruccion.trim()).not.toBe('')
   })
 
