@@ -23,8 +23,8 @@ export default function App() {
         <NuestraHistoria />
         <Detalles />
         <Itinerario />
-        <Vestimenta />
         <FotoInterludio />
+        <Vestimenta />
         <Galeria />
         <Confirmacion />
         <Regalos />
