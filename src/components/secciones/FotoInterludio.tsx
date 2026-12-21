@@ -3,8 +3,8 @@ import { useAparecer } from '../../hooks/useAparecer'
 import styles from './FotoInterludio.module.css'
 
 /**
- * Foto de los novios entre "Código de vestimenta" y "Galería", con marco blanco.
- * La banda pasa del gris de la sección anterior al marfil de la siguiente.
+ * Foto de los novios entre "Itinerario" y "Código de vestimenta", con marco blanco.
+ * La banda pasa del marfil de la sección anterior al gris de la siguiente.
  */
 export function FotoInterludio() {
   const referencia = useAparecer<HTMLElement>()
