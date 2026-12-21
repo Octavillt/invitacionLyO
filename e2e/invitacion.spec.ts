@@ -134,18 +134,33 @@ test.describe('invitación', () => {
     }
   })
 
-  test('foto entre vestimenta y galería: tamaño moderado y proporción 3:2', async ({ page }) => {
+  test('foto entre itinerario y vestimenta: tamaño moderado, proporción 3:2 y fondo que une las dos secciones', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     const foto = page.getByAltText('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
     await foto.scrollIntoViewIfNeeded()
     await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
     const caja = await foto.boundingBox()
+    const itinerario = await page.locator('section#itinerario').boundingBox()
     const vestimenta = await page.locator('section#vestimenta').boundingBox()
-    const galeria = await page.locator('section#galeria').boundingBox()
-    if (!caja || !vestimenta || !galeria) throw new Error('faltan cajas')
-    expect(caja.y).toBeGreaterThanOrEqual(vestimenta.y + vestimenta.height - 1)
-    expect(caja.y + caja.height).toBeLessThanOrEqual(galeria.y + 1)
+    if (!caja || !itinerario || !vestimenta) throw new Error('faltan cajas')
+    expect(caja.y).toBeGreaterThanOrEqual(itinerario.y + itinerario.height - 1)
+    expect(caja.y + caja.height).toBeLessThanOrEqual(vestimenta.y + 1)
+    // La banda de la foto pasa del fondo de Itinerario (arriba) al de Código de vestimenta (abajo).
+    const fondos = await page.evaluate(() => {
+      const fondo = (selector: string) => getComputedStyle(document.querySelector(selector) as Element).backgroundColor
+      const banda = document.querySelector('img[alt^="Leslie y Octavio apoyados en un muro"]')?.closest('figure')?.parentElement
+      return {
+        banda: banda ? getComputedStyle(banda).backgroundImage : '',
+        itinerario: fondo('section#itinerario'),
+        vestimenta: fondo('section#vestimenta'),
+      }
+    })
+    expect(fondos.itinerario).not.toBe(fondos.vestimenta)
+    const arriba = fondos.banda.indexOf(fondos.itinerario)
+    const abajo = fondos.banda.indexOf(fondos.vestimenta)
+    expect(arriba, fondos.banda).toBeGreaterThanOrEqual(0)
+    expect(abajo, fondos.banda).toBeGreaterThan(arriba)
     // La foto original es chica (640 px): se muestra a 560 px de ancho como máximo y sin deformarse.
     const medida = await foto.evaluate((el: HTMLImageElement) => ({ w: el.offsetWidth, h: el.offsetHeight }))
     expect(medida.w).toBeLessThanOrEqual(560)
