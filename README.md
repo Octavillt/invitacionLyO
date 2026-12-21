@@ -31,7 +31,7 @@ VITE_BASE=/invitacionLyO/ pnpm build
 
 ## Contenido editable
 
-Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta, mesas de regalos, etc.) vive en **`src/config/evento.ts`**: cambia los datos ahí y la página se actualiza, sin tocar componentes.
+Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta, regalos, etc.) vive en **`src/config/evento.ts`**: cambia los datos ahí y la página se actualiza, sin tocar componentes.
 
 ## Fotos
 
@@ -39,7 +39,7 @@ Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue la
 
 ## Apoyo económico
 
-La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos bancarios de los novios con botones de copiar. Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
+Los datos bancarios de los novios (en la sección Regalos, detrás del botón **Ver datos bancarios**) incluyen botones para copiar cada número. Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
 
 ## API de confirmaciones
 

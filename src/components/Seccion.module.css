@@ -11,6 +11,11 @@
   padding-block-end: calc(var(--espacio-seccion) + 4rem);
 }
 
+/* Secciones discretas: menos aire arriba y abajo. */
+.compacta {
+  padding-block: clamp(2.75rem, 7vw, 4rem);
+}
+
 .marfil {
   background-color: var(--marfil);
 }

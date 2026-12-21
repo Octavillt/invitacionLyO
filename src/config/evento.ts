@@ -23,11 +23,10 @@ export interface HitoItinerario {
   readonly icono: string
 }
 
-/** Mesa de regalos en una tienda. */
-export interface MesaRegalos {
-  readonly tienda: string
-  readonly evento: string
-  readonly url: string
+/** Color de la paleta de vestimenta, con nombre para mostrar y para lectores de pantalla. */
+export interface ColorVestimenta {
+  readonly nombre: string
+  readonly hex: string
 }
 
 /** Contacto de WhatsApp para el pie de página. */
@@ -59,18 +58,19 @@ export interface Evento {
   readonly vestimenta: {
     readonly codigo: string
     readonly descripcion: string
-    readonly colores: readonly string[]
+    /** Indicación sobre los muñecos ("Toca un color…"). */
+    readonly instruccion: string
+    readonly colores: readonly ColorVestimenta[]
   }
-  readonly mesaRegalos: {
+  /** Sección Regalos (discreta, al final). Los datos bancarios van por variables de entorno. */
+  readonly regalos: {
+    readonly titulo: string
     readonly texto: string
-    readonly mesas: readonly MesaRegalos[]
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
-    /** Textos de la tarjeta de apoyo económico; los datos bancarios van por variables de entorno. */
-    readonly apoyo: {
-      readonly titulo: string
-      readonly texto: string
-    }
+    /** Solo se muestra si hay datos bancarios configurados. */
+    readonly textoTransferencia: string
+    readonly botonDatos: string
   }
   readonly confirmacion: {
     readonly fechaLimite: string
@@ -134,20 +134,21 @@ export const evento = {
   vestimenta: {
     codigo: 'Formal',
     descripcion: 'Nos encantará verte elegante. Te sugerimos tonos suaves; el azul cielo lo reservamos para la corte nupcial.',
-    colores: ['#D9DEE4', '#C9B8A6', '#B7C4B0', '#D8C3C8'], // muestras sugeridas
-  },
-  mesaRegalos: {
-    texto: 'Tu presencia es nuestro mejor regalo. Si deseas tener un detalle con nosotros, aquí tienes algunas opciones.',
-    mesas: [
-      { tienda: 'Liverpool', evento: '00000000', url: 'https://mesaderegalos.liverpool.com.mx/' },
-      { tienda: 'Amazon', evento: 'Lista por definir', url: 'https://www.amazon.com.mx/' },
+    instruccion: 'Toca un color para ver cómo se vería cada atuendo.',
+    colores: [
+      { nombre: 'Gris perla', hex: '#D9DEE4' },
+      { nombre: 'Arena', hex: '#C9B8A6' },
+      { nombre: 'Salvia', hex: '#B7C4B0' },
+      { nombre: 'Rosa palo', hex: '#D8C3C8' },
     ],
-    lluviaDeSobres: true, // los datos bancarios no viven aquí: se configuran por variables de entorno (docs/apoyo-economico.md)
-    textoSobres: 'También habrá lluvia de sobres el día del evento.',
-    apoyo: {
-      titulo: 'Apoyo económico',
-      texto: 'Si prefieres apoyarnos con un regalo en efectivo, puedes hacerlo por depósito o transferencia a esta cuenta. ¡Gracias por tu cariño!',
-    },
+  },
+  regalos: {
+    titulo: 'Regalos',
+    texto: 'Tu presencia es nuestro mejor regalo. Si además deseas tener un detalle con nosotros, te lo agradeceremos de corazón.',
+    lluviaDeSobres: true,
+    textoSobres: 'El día de la boda habrá lluvia de sobres.',
+    textoTransferencia: 'Si lo prefieres, también puedes hacerlo por transferencia o depósito.',
+    botonDatos: 'Ver datos bancarios',
   },
   confirmacion: {
     fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',
