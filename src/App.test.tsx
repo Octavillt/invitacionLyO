@@ -36,9 +36,9 @@ describe('App', () => {
       'detalles',
       'itinerario',
       'vestimenta',
-      'mesa-de-regalos',
       'galeria',
       'confirmacion',
+      'regalos',
     ])
     expect(container.querySelector('header')).not.toBeNull()
     expect(container.querySelector('main')).not.toBeNull()
@@ -79,7 +79,7 @@ describe('App', () => {
     for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
   })
 
-  it('entre "Código de vestimenta" y "Mesa de regalos" va una foto de los novios', () => {
+  it('entre "Código de vestimenta" y "Galería" va una foto de los novios', () => {
     const { container } = render(<App />)
     expect(evento.textosFotos.interludio).toBe('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
     const img = screen.getByAltText(evento.textosFotos.interludio)
@@ -88,11 +88,11 @@ describe('App', () => {
     expect(img).toHaveAttribute('height', '426')
     expect(img).toHaveAttribute('loading', 'lazy')
     const vestimenta = container.querySelector('section#vestimenta') as Element
-    const regalos = container.querySelector('section#mesa-de-regalos') as Element
+    const galeria = container.querySelector('section#galeria') as Element
     expect(vestimenta.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(regalos.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+    expect(galeria.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     // Va entre las dos secciones, no dentro de ninguna.
-    expect(vestimenta.contains(img) || regalos.contains(img)).toBe(false)
+    expect(vestimenta.contains(img) || galeria.contains(img)).toBe(false)
   })
 
   it('cada sección tiene un nombre accesible que apunta a un elemento existente', () => {
@@ -107,7 +107,7 @@ describe('App', () => {
   it('todas las imágenes tienen texto alternativo y medidas para evitar saltos', () => {
     const { container } = render(<App />)
     const imagenes = [...container.querySelectorAll('img')]
-    // La portada, las dos de "Nuestra historia", la de antes de "Mesa de regalos" y las cuatro de la galería.
+    // La portada, las dos de "Nuestra historia", la de después de "Código de vestimenta" y las cuatro de la galería.
     expect(imagenes).toHaveLength(8)
     for (const img of imagenes) {
       expect(img.getAttribute('alt')?.trim(), img.src).toBeTruthy()
@@ -126,17 +126,23 @@ describe('App', () => {
     }
   })
 
-  it('muestra fecha límite de confirmación y las mesas de regalos', () => {
-    render(<App />)
+  it('muestra la fecha límite de confirmación y ya no hay mesa de regalos', () => {
+    const { container } = render(<App />)
     expect(screen.getByText(evento.confirmacion.fechaLimiteTexto)).toBeInTheDocument()
-    for (const mesa of evento.mesaRegalos.mesas) {
-      expect(screen.getByRole('heading', { level: 3, name: mesa.tienda })).toBeInTheDocument()
-    }
+    expect(container.querySelector('section#mesa-de-regalos')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Mesa de regalos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver mesa' })).not.toBeInTheDocument()
+    expect(container).not.toHaveTextContent('Liverpool')
+    expect(container).not.toHaveTextContent('Amazon')
   })
 
-  it('sin variables de datos bancarios no muestra el apoyo económico', () => {
-    render(<App />)
-    expect(screen.queryByRole('heading', { name: 'Apoyo económico' })).not.toBeInTheDocument()
+  it('sin variables de datos bancarios, Regalos solo muestra su texto y la lluvia de sobres', () => {
+    const { container } = render(<App />)
+    const regalos = container.querySelector('section#regalos') as HTMLElement
+    expect(regalos).not.toBeNull()
+    expect(regalos).toHaveTextContent(evento.regalos.textoSobres)
+    expect(screen.queryByRole('button', { name: evento.regalos.botonDatos })).not.toBeInTheDocument()
+    expect(regalos).not.toHaveTextContent(evento.regalos.textoTransferencia)
   })
 
   it('sin contactos de WhatsApp no muestra enlaces a wa.me', () => {

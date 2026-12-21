@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ApoyoEconomico as DatosApoyo } from '../../config/apoyo'
-import { evento } from '../../config/evento'
-import { Icono } from '../decoracion/Icono'
-import styles from './ApoyoEconomico.module.css'
+import styles from './DatosBancarios.module.css'
 
-/** Una fila de datos de la tarjeta: texto plano o número con botón de copiar. */
+/** Una fila de datos: texto plano o número con botón de copiar. */
 interface Fila {
   readonly etiqueta: string
   readonly valor: string
@@ -14,8 +12,8 @@ interface Fila {
   readonly aviso?: string
 }
 
-interface PropsApoyoEconomico {
-  datos: DatosApoyo | null
+interface PropsDatosBancarios {
+  datos: DatosApoyo
 }
 
 /** Agrupa un número de 4 en 4 dígitos con espacios para leerlo con facilidad. */
@@ -51,8 +49,8 @@ async function copiarAlPortapapeles(texto: string): Promise<boolean> {
   return copiado
 }
 
-/** Tarjeta de "Apoyo económico" dentro de Mesa de regalos; sin datos no se renderiza. */
-export function ApoyoEconomico({ datos }: PropsApoyoEconomico) {
+/** Banco, titular y números con botón de copiar (dentro de la sección Regalos). */
+export function DatosBancarios({ datos }: PropsDatosBancarios) {
   const [aviso, setAviso] = useState<string | null>(null)
 
   // El aviso de "… copiada" se limpia a los 2.5 segundos.
@@ -61,8 +59,6 @@ export function ApoyoEconomico({ datos }: PropsApoyoEconomico) {
     const limpiar = window.setTimeout(() => setAviso(null), 2_500)
     return () => window.clearTimeout(limpiar)
   }, [aviso])
-
-  if (datos === null) return null
 
   const filas: Fila[] = [
     { etiqueta: 'Banco', valor: datos.banco },
@@ -83,13 +79,8 @@ export function ApoyoEconomico({ datos }: PropsApoyoEconomico) {
   }
 
   return (
-    <article aria-labelledby="apoyo-titulo" className={styles.tarjeta}>
-      <Icono nombre="sobre" tamaño={28} className={styles.icono} />
-      <h3 id="apoyo-titulo" className={styles.titulo}>
-        {evento.mesaRegalos.apoyo.titulo}
-      </h3>
-      <p className={styles.texto}>{evento.mesaRegalos.apoyo.texto}</p>
-      <dl className={styles.datos}>
+    <div className={styles.datos}>
+      <dl className={styles.lista}>
         {filas.map((fila) => (
           <div key={fila.etiqueta} className={styles.fila}>
             <dt className={styles.etiqueta}>{fila.etiqueta}</dt>
@@ -117,6 +108,6 @@ export function ApoyoEconomico({ datos }: PropsApoyoEconomico) {
       <p role="status" aria-live="polite" className={styles.aviso}>
         {aviso}
       </p>
-    </article>
+    </div>
   )
 }

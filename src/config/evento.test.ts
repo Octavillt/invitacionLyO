@@ -40,9 +40,14 @@ describe('src/config/evento.ts', () => {
     expect(evento.recepcion.mapsQuery).toContain('Insurgentes Nte. 1970')
   })
 
-  it('el apoyo económico tiene título y texto (los datos bancarios no viven aquí)', () => {
-    expect(evento.mesaRegalos.apoyo.titulo).toBe('Apoyo económico')
-    expect(evento.mesaRegalos.apoyo.texto.trim()).not.toBe('')
+  it('regalos: sin mesa de regalos; textos discretos y los datos bancarios no viven aquí', () => {
+    expect('mesaRegalos' in evento).toBe(false)
+    expect(evento.regalos.titulo).toBe('Regalos')
+    expect(evento.regalos.texto).toContain('Tu presencia es nuestro mejor regalo')
+    expect(evento.regalos.lluviaDeSobres).toBe(true)
+    expect(evento.regalos.textoSobres).toBe('El día de la boda habrá lluvia de sobres.')
+    expect(evento.regalos.textoTransferencia.trim()).not.toBe('')
+    expect(evento.regalos.botonDatos).toBe('Ver datos bancarios')
     expect(JSON.stringify(evento)).not.toMatch(/\d{16,18}/)
   })
 
@@ -93,12 +98,16 @@ describe('src/config/evento.ts', () => {
     expect(evento.duracionHoras).toBeGreaterThan(0)
   })
 
-  it('los colores sugeridos son hexadecimales', () => {
-    for (const color of evento.vestimenta.colores) expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/)
-  })
-
-  it('las mesas de regalos apuntan a sitios https', () => {
-    for (const mesa of evento.mesaRegalos.mesas) expect(new URL(mesa.url).protocol).toBe('https:')
+  it('la paleta de vestimenta: cada color con nombre único y hexadecimal', () => {
+    expect(evento.vestimenta.colores).toEqual([
+      { nombre: 'Gris perla', hex: '#D9DEE4' },
+      { nombre: 'Arena', hex: '#C9B8A6' },
+      { nombre: 'Salvia', hex: '#B7C4B0' },
+      { nombre: 'Rosa palo', hex: '#D8C3C8' },
+    ])
+    for (const color of evento.vestimenta.colores) expect(color.hex).toMatch(/^#[0-9A-Fa-f]{6}$/)
+    expect(new Set(evento.vestimenta.colores.map((color) => color.nombre)).size).toBe(evento.vestimenta.colores.length)
+    expect(evento.vestimenta.instruccion.trim()).not.toBe('')
   })
 
   it('los teléfonos de contacto (si hay) van solo con dígitos y lada internacional', () => {

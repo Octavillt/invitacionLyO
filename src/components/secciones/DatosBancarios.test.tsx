@@ -1,7 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { evento } from '../../config/evento'
-import { ApoyoEconomico } from './ApoyoEconomico'
+import { DatosBancarios } from './DatosBancarios'
 
 const DATOS = {
   banco: 'Banco de Ejemplo',
@@ -11,7 +10,7 @@ const DATOS = {
   tarjeta: '4000000000000002',
 }
 
-describe('ApoyoEconomico', () => {
+describe('DatosBancarios', () => {
   let escribir: ReturnType<typeof vi.fn<(texto: string) => Promise<void>>>
 
   beforeEach(() => {
@@ -24,24 +23,19 @@ describe('ApoyoEconomico', () => {
     vi.useRealTimers()
   })
 
-  it('sin datos no muestra nada', () => {
-    const { container } = render(<ApoyoEconomico datos={null} />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('muestra título, texto, banco, titular y los números agrupados para leerlos fácil', () => {
-    render(<ApoyoEconomico datos={DATOS} />)
-    expect(screen.getByRole('heading', { level: 3, name: evento.mesaRegalos.apoyo.titulo })).toBeInTheDocument()
-    expect(screen.getByText(evento.mesaRegalos.apoyo.texto)).toBeInTheDocument()
+  it('muestra banco, titular y los números agrupados, sin título ni texto propios', () => {
+    render(<DatosBancarios datos={DATOS} />)
     expect(screen.getByText('Banco de Ejemplo')).toBeInTheDocument()
     expect(screen.getByText('Titular de Ejemplo')).toBeInTheDocument()
     expect(screen.getByText('0021 8000 0000 0000 00')).toBeInTheDocument()
     expect(screen.getByText('0123 4567 89')).toBeInTheDocument()
     expect(screen.getByText('4000 0000 0000 0002')).toBeInTheDocument()
+    // El título y el texto los pone la sección Regalos: aquí solo van los datos.
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
 
   it('copia la CLABE sin espacios y avisa', async () => {
-    render(<ApoyoEconomico datos={DATOS} />)
+    render(<DatosBancarios datos={DATOS} />)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copiar CLABE' }))
     })
@@ -50,7 +44,7 @@ describe('ApoyoEconomico', () => {
   })
 
   it('copia la cuenta y la tarjeta con su propio aviso', async () => {
-    render(<ApoyoEconomico datos={DATOS} />)
+    render(<DatosBancarios datos={DATOS} />)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Copiar cuenta' }))
     })
@@ -63,8 +57,21 @@ describe('ApoyoEconomico', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Tarjeta copiada')
   })
 
+  it('el aviso de copiado se borra a los 2.5 segundos', async () => {
+    vi.useFakeTimers()
+    render(<DatosBancarios datos={DATOS} />)
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copiar CLABE' }))
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('CLABE copiada')
+    act(() => {
+      vi.advanceTimersByTime(2_600)
+    })
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+
   it('solo muestra los números que existen', () => {
-    render(<ApoyoEconomico datos={{ banco: 'Banco', titular: 'Titular', clabe: '002180000000000000' }} />)
+    render(<DatosBancarios datos={{ banco: 'Banco', titular: 'Titular', clabe: '002180000000000000' }} />)
     expect(screen.getByRole('button', { name: 'Copiar CLABE' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar cuenta' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar tarjeta' })).not.toBeInTheDocument()
