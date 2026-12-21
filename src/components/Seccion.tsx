@@ -16,15 +16,17 @@ interface PropsSeccion {
    */
   titulo?: string
   fondo?: FondoSeccion
+  /** Menos espacio arriba y abajo, para secciones discretas. */
+  compacta?: boolean
   /** Muestra una banda de nubes en el borde inferior, a todo el ancho de la sección. */
   nubes?: boolean
   children: ReactNode
 }
 
 /** Marco común de sección: título, separador, contenido centrado y aparición suave. */
-export function Seccion({ id, titulo, fondo = 'marfil', nubes = false, children }: PropsSeccion) {
+export function Seccion({ id, titulo, fondo = 'marfil', compacta = false, nubes = false, children }: PropsSeccion) {
   const referencia = useAparecer<HTMLElement>()
-  const clases = [styles.seccion, styles[fondo] ?? '', nubes ? styles.conNubes : '', 'aparecer']
+  const clases = [styles.seccion, styles[fondo] ?? '', compacta ? styles.compacta : '', nubes ? styles.conNubes : '', 'aparecer']
     .filter(Boolean)
     .join(' ')
 

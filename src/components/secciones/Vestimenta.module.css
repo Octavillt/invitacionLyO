@@ -11,17 +11,224 @@
   margin: 1.1rem auto 2rem;
 }
 
-.muestras {
+/* Tarjeta blanca donde se prueban los colores. */
+.probador {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 1.75rem;
+  border-radius: var(--radio);
+  background-color: #fff;
+  box-shadow: var(--sombra);
+}
+
+.instruccion {
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+/* Celular: las dos figuras lado a lado y, debajo, cada paleta a todo lo ancho.
+   Desde 640 px: cada paleta bajo su figura. */
+.figuras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'figura-ella figura-el'
+    'paleta-ella paleta-ella'
+    'paleta-el paleta-el';
+  gap: 1.75rem 1rem;
+}
+
+.figuraElla {
+  grid-area: figura-ella;
+}
+
+.figuraEl {
+  grid-area: figura-el;
+}
+
+.paletaElla {
+  grid-area: paleta-ella;
+}
+
+.paletaEl {
+  grid-area: paleta-el;
+}
+
+.figura {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: end;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.dibujo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(210px, 56vw, 290px);
+}
+
+.dibujo [data-prenda] {
+  transition: fill 0.3s ease;
+}
+
+.pie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.quien {
+  font-family: var(--fuente-titulo);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--azul-profundo);
+}
+
+.color {
+  font-size: 0.85rem;
+  color: var(--carbon);
+}
+
+.paleta {
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* "— COLORES QUE SÍ —" con líneas finas de champán, como en la referencia. */
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  row-gap: 0.15rem;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--azul-profundo);
+}
+
+.leyenda::before,
+.leyenda::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--champana);
+}
+
+.paraQuien {
+  order: 1;
+  flex-basis: 100%;
+  font-family: var(--fuente-texto);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: none;
+  color: var(--carbon);
+}
+
+/* 3 por fila: 6 colores en 3 + 3, 5 colores en 3 + 2. */
+.opciones {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1.1rem;
+  gap: 0.9rem 0.5rem;
+  max-width: 16rem;
+  margin: 0 auto;
 }
 
+/* El radio nativo, invisible, cubre la muestra y su nombre: se toca, se enfoca y se elige ahí mismo. */
+.opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 4.75rem;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Muestra redonda con un leve brillo satinado (se nota en dorado y plateado). */
 .muestra {
-  width: 44px;
-  height: 44px;
-  border: 3px solid var(--marfil);
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
-  box-shadow: var(--sombra);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 0 0 1px rgba(62, 71, 80, 0.35);
+  transition: box-shadow 0.2s ease;
+}
+
+.nombre {
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--carbon);
+}
+
+/* Elegido: anillo azul profundo separado por un aro blanco, y el nombre resaltado. */
+.radio:checked ~ .muestra {
+  box-shadow:
+    inset 0 0 0 1px rgba(62, 71, 80, 0.35),
+    0 0 0 3px #fff,
+    0 0 0 5px var(--azul-profundo);
+}
+
+.radio:checked ~ .nombre {
+  font-weight: 700;
+  color: var(--azul-profundo);
+}
+
+.radio:focus-visible ~ .muestra {
+  outline: 2px dashed var(--azul-profundo);
+  outline-offset: 7px;
+}
+
+/* "Colores que no": discreto, al pie de la tarjeta. */
+.evitar {
+  margin-top: 1.75rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--carbon);
+}
+
+@media (min-width: 640px) {
+  .figuras {
+    grid-template-areas:
+      'figura-ella figura-el'
+      'paleta-ella paleta-el';
+    column-gap: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dibujo [data-prenda],
+  .muestra {
+    transition: none;
+  }
 }

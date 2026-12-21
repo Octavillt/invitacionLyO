@@ -31,7 +31,7 @@ VITE_BASE=/invitacionLyO/ pnpm build
 
 ## Contenido editable
 
-Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta, mesas de regalos, etc.) vive en **`src/config/evento.ts`**: cambia los datos ahí y la página se actualiza, sin tocar componentes.
+Todo el texto de la invitación (nombres, fecha, lugares, itinerario, vestimenta, regalos, etc.) vive en **`src/config/evento.ts`**: cambia los datos ahí y la página se actualiza, sin tocar componentes.
 
 ## Fotos
 
@@ -39,7 +39,9 @@ Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue la
 
 ## Apoyo económico
 
-La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos bancarios de los novios con botones de copiar. Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
+En **Regalos**, el botón **Apoyo económico** despliega primero un mensaje para quien no podrá asistir o prefiera apoyar a distancia y luego los datos bancarios de los novios. Cada número tiene un botón **Copiar**.
+
+Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
 
 ## API de confirmaciones
 
@@ -48,6 +50,10 @@ La tarjeta de "Apoyo económico" (dentro de Mesa de regalos) muestra datos banca
 ## Servidor de confirmaciones
 
 **`apps-script/`** es el servidor de confirmaciones: código de Google Apps Script que se instala en la hoja de Google Sheets de los invitados, guarda cada respuesta, avisa a los novios por correo y WhatsApp (con reintentos) y agrega a la hoja el menú "Invitación" que genera los códigos y los links personales. Cómo subirlo y configurarlo: **`docs/configuracion-backend.md`**.
+
+## Panel privado
+
+**`/panel/`** es la página de administración de los novios, protegida con PIN: muestra los totales de las confirmaciones, la lista de invitaciones con filtros por estado, grupo y búsqueda, las restricciones alimentarias y los mensajes, con botones para **recordar por WhatsApp** a los pendientes y **exportar la lista a CSV**. El PIN se configura en Apps Script (`PIN_PANEL`) y el contrato de la API del panel está en **`docs/api-confirmacion.md`**.
 
 ## Hoja de cálculo de invitados
 

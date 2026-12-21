@@ -7,9 +7,9 @@ const SECCIONES = [
   'detalles',
   'itinerario',
   'vestimenta',
-  'mesa-de-regalos',
   'galeria',
   'confirmacion',
+  'regalos',
 ]
 
 interface Caja {
@@ -107,7 +107,7 @@ test.describe('invitación', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     // Sin hacer scroll: una sección lejana ya debe tener opacidad completa.
-    await expect(page.locator('section#mesa-de-regalos')).toHaveCSS('opacity', '1')
+    await expect(page.locator('section#regalos')).toHaveCSS('opacity', '1')
   })
 
   test('no hay scroll horizontal', async ({ page }) => {
@@ -134,7 +134,7 @@ test.describe('invitación', () => {
     }
   })
 
-  test('foto entre vestimenta y mesa de regalos: tamaño moderado y proporción 3:2', async ({ page }) => {
+  test('foto entre vestimenta y galería: tamaño moderado y proporción 3:2', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     const foto = page.getByAltText('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
@@ -142,10 +142,10 @@ test.describe('invitación', () => {
     await expect.poll(() => foto.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
     const caja = await foto.boundingBox()
     const vestimenta = await page.locator('section#vestimenta').boundingBox()
-    const regalos = await page.locator('section#mesa-de-regalos').boundingBox()
-    if (!caja || !vestimenta || !regalos) throw new Error('faltan cajas')
+    const galeria = await page.locator('section#galeria').boundingBox()
+    if (!caja || !vestimenta || !galeria) throw new Error('faltan cajas')
     expect(caja.y).toBeGreaterThanOrEqual(vestimenta.y + vestimenta.height - 1)
-    expect(caja.y + caja.height).toBeLessThanOrEqual(regalos.y + 1)
+    expect(caja.y + caja.height).toBeLessThanOrEqual(galeria.y + 1)
     // La foto original es chica (640 px): se muestra a 560 px de ancho como máximo y sin deformarse.
     const medida = await foto.evaluate((el: HTMLImageElement) => ({ w: el.offsetWidth, h: el.offsetHeight }))
     expect(medida.w).toBeLessThanOrEqual(560)
@@ -270,15 +270,117 @@ test.describe('invitación', () => {
     expect(respuesta.headers()['content-type']).toContain('image/jpeg')
   })
 
-  test('apoyo económico: muestra la CLABE y la copia al portapapeles', async ({ page, context }) => {
+  test('regalos: discreto, al final, y el apoyo económico se despliega y se copia', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
-    const seccion = page.locator('section#mesa-de-regalos')
-    await expect(seccion.getByRole('heading', { level: 3, name: 'Apoyo económico' })).toBeVisible()
+    // Ya no hay mesa de regalos.
+    await expect(page.locator('section#mesa-de-regalos')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Ver mesa' })).toHaveCount(0)
+    const seccion = page.locator('section#regalos')
+    await seccion.scrollIntoViewIfNeeded()
+    // Va después de "Confirma tu asistencia" y antes del pie.
+    const confirmacion = await page.locator('section#confirmacion').boundingBox()
+    const caja = await seccion.boundingBox()
+    const pie = await page.locator('footer').boundingBox()
+    if (!confirmacion || !caja || !pie) throw new Error('faltan cajas')
+    expect(caja.y).toBeGreaterThanOrEqual(confirmacion.y + confirmacion.height - 1)
+    expect(caja.y + caja.height).toBeLessThanOrEqual(pie.y + 1)
+    // Discreto: cerrado cabe en una pantalla y su título es más chico que el de las demás secciones.
+    expect(caja.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0)
+    const titulo = seccion.getByRole('heading', { level: 2, name: 'Regalos' })
+    await expect(titulo).toBeVisible()
+    const tamañoTitulo = await titulo.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    const tamañoOtro = await page
+      .locator('section#vestimenta h2')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(tamañoTitulo).toBeLessThan(tamañoOtro)
+    await expect(seccion.getByText('El día de la boda habrá lluvia de sobres.')).toBeVisible()
+    // El apoyo económico (texto y datos) empieza oculto.
+    const boton = seccion.getByRole('button', { name: 'Apoyo económico' })
+    await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeHidden()
+    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
+    const medidaBoton = await boton.boundingBox()
+    expect(medidaBoton?.height ?? 0).toBeGreaterThanOrEqual(44)
+    // Al desplegar aparecen y se pueden copiar.
+    await boton.click()
+    await expect(boton).toHaveAttribute('aria-expanded', 'true')
+    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
+    await expect(seccion.getByText('Banco de Ejemplo')).toBeVisible()
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeVisible()
     await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
     await expect(seccion.getByRole('status')).toHaveText(/CLABE copiada/)
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('002180000000000000')
+    // Se vuelven a ocultar.
+    await boton.click()
+    await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
+  })
+
+  test('vestimenta: "colores que sí" con nombre, y los muñecos cambian de color', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const seccion = page.locator('section#vestimenta')
+    await seccion.scrollIntoViewIfNeeded()
+    const ella = seccion.getByRole('img', { name: 'Ella: vestido largo color Azul petróleo' })
+    const el = seccion.getByRole('img', { name: 'Él: traje color Gris claro' })
+    await expect(ella).toBeVisible()
+    await expect(el).toBeVisible()
+    // Los dos muñecos van lado a lado, dentro de la pantalla y con buen tamaño.
+    const cajaElla = await ella.boundingBox()
+    const cajaEl = await el.boundingBox()
+    if (!cajaElla || !cajaEl) throw new Error('faltan cajas')
+    expect(Math.abs(cajaElla.y + cajaElla.height - (cajaEl.y + cajaEl.height))).toBeLessThan(8)
+    expect(cajaElla.x + cajaElla.width).toBeLessThanOrEqual(cajaEl.x + 1)
+    expect(cajaElla.height).toBeGreaterThanOrEqual(180)
+    expect(cajaEl.height).toBeGreaterThanOrEqual(180)
+    const ancho = page.viewportSize()?.width ?? 0
+    expect(cajaElla.x).toBeGreaterThanOrEqual(12)
+    expect(cajaEl.x + cajaEl.width).toBeLessThanOrEqual(ancho - 12)
+    // Paletas "Colores que sí" con el nombre visible de cada color; cada opción es fácil de tocar.
+    const paletaElla = seccion.getByRole('group', { name: 'Colores que sí para ella' })
+    const paletaEl = seccion.getByRole('group', { name: 'Colores que sí para él' })
+    await expect(paletaElla.getByText(/colores que sí/i)).toBeVisible()
+    // En celular las dos paletas van debajo de las figuras: cada una dice para quién es.
+    await expect(paletaElla.getByText('para ella', { exact: true })).toBeVisible()
+    await expect(paletaEl.getByText('para él', { exact: true })).toBeVisible()
+    for (const nombre of ['Azul marino', 'Azul petróleo', 'Dorado', 'Plateado', 'Gris oscuro', 'Negro']) {
+      await expect(paletaElla.getByText(nombre, { exact: true })).toBeVisible()
+      const medida = await paletaElla.getByRole('radio', { name: nombre }).boundingBox()
+      expect(medida?.width ?? 0, nombre).toBeGreaterThanOrEqual(40)
+      expect(medida?.height ?? 0, nombre).toBeGreaterThanOrEqual(40)
+    }
+    for (const nombre of ['Azul marino', 'Gris claro', 'Gris oscuro', 'Beige', 'Negro']) {
+      await expect(paletaEl.getByText(nombre, { exact: true })).toBeVisible()
+    }
+    // Los nombres de los colores no se encimen ni se salgan de la tarjeta.
+    const probador = await paletaElla.evaluate((el) => {
+      const tarjeta = el.closest('section')?.getBoundingClientRect()
+      const etiquetas = [...el.querySelectorAll('label')].map((l) => l.getBoundingClientRect())
+      return { tarjeta: tarjeta ? { x: tarjeta.x, w: tarjeta.width } : null, etiquetas: etiquetas.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })) }
+    })
+    for (const [n, a] of probador.etiquetas.entries()) {
+      for (const b of probador.etiquetas.slice(n + 1)) {
+        const enciman = a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1
+        expect(enciman).toBe(false)
+      }
+    }
+    await expect(seccion.getByText('Evita el blanco y el marfil: son para la novia.')).toBeVisible()
+    // Con el dedo (o el mouse): ella en Dorado; él no cambia.
+    await paletaElla.getByRole('radio', { name: 'Dorado' }).click()
+    await expect(seccion.getByRole('img', { name: 'Ella: vestido largo color Dorado' })).toBeVisible()
+    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#C6A664')
+    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#B9BDC2')
+    // Con el teclado: flecha a la derecha pasa al siguiente color.
+    await paletaElla.getByRole('radio', { name: 'Dorado' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(paletaElla.getByRole('radio', { name: 'Plateado' })).toBeChecked()
+    await expect(seccion.locator('[data-prenda="vestido"]').first()).toHaveAttribute('fill', '#BFC3C8')
+    // Él en Negro.
+    await paletaEl.getByRole('radio', { name: 'Negro' }).click()
+    await expect(seccion.getByRole('img', { name: 'Él: traje color Negro' })).toBeVisible()
+    await expect(seccion.locator('[data-prenda="traje"]').first()).toHaveAttribute('fill', '#1C1C1E')
   })
 
   test('el panel privado existe como página estática', async ({ page }) => {

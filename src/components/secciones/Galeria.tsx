@@ -16,7 +16,7 @@ const MEDIDAS = {
  */
 export function Galeria() {
   return (
-    <Seccion id="galeria" titulo="Galería" fondo="gris">
+    <Seccion id="galeria" titulo="Galería" fondo="marfil">
       <div className={styles.galeria}>
         {evento.fotos.galeria.map((src, indice) => {
           const orientacion = ORIENTACIONES[indice] ?? 'horizontal'
