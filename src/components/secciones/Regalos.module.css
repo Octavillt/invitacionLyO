@@ -66,6 +66,12 @@
   animation: desplegar 0.2s ease-out;
 }
 
+.textoApoyo {
+  max-width: 24rem;
+  margin: 0 auto 0.75rem;
+  font-size: 0.9rem;
+}
+
 @keyframes desplegar {
   from {
     opacity: 0;

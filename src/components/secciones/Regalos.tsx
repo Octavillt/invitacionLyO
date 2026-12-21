@@ -13,7 +13,7 @@ interface PropsRegalos {
   lluviaDeSobres?: boolean
 }
 
-/** Regalos, al final y discreto: texto breve, lluvia de sobres y datos bancarios desplegables. */
+/** Regalos, al final y discreto: texto breve, lluvia de sobres y apoyo económico desplegable. */
 export function Regalos({ datos = apoyoEconomico, lluviaDeSobres = evento.regalos.lluviaDeSobres }: PropsRegalos) {
   const [abierto, setAbierto] = useState(false)
   if (datos === null && !lluviaDeSobres) return null
@@ -29,7 +29,6 @@ export function Regalos({ datos = apoyoEconomico, lluviaDeSobres = evento.regalo
       {lluviaDeSobres && <p className={styles.texto}>{regalos.textoSobres}</p>}
       {datos !== null && (
         <>
-          <p className={styles.texto}>{regalos.textoTransferencia}</p>
           <button
             type="button"
             className={styles.boton}
@@ -37,13 +36,18 @@ export function Regalos({ datos = apoyoEconomico, lluviaDeSobres = evento.regalo
             aria-controls="regalos-datos"
             onClick={() => setAbierto((valor) => !valor)}
           >
-            {regalos.botonDatos}
+            {regalos.botonApoyo}
             <svg className={styles.flecha} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
               <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
           <div id="regalos-datos" className={styles.panel} hidden={!abierto}>
-            {abierto && <DatosBancarios datos={datos} />}
+            {abierto && (
+              <>
+                <p className={styles.textoApoyo}>{regalos.textoApoyo}</p>
+                <DatosBancarios datos={datos} />
+              </>
+            )}
           </div>
         </>
       )}

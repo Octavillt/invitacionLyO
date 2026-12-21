@@ -141,8 +141,8 @@ describe('App', () => {
     const regalos = container.querySelector('section#regalos') as HTMLElement
     expect(regalos).not.toBeNull()
     expect(regalos).toHaveTextContent(evento.regalos.textoSobres)
-    expect(screen.queryByRole('button', { name: evento.regalos.botonDatos })).not.toBeInTheDocument()
-    expect(regalos).not.toHaveTextContent(evento.regalos.textoTransferencia)
+    expect(screen.queryByRole('button', { name: evento.regalos.botonApoyo })).not.toBeInTheDocument()
+    expect(regalos).not.toHaveTextContent(evento.regalos.textoApoyo)
   })
 
   it('sin contactos de WhatsApp no muestra enlaces a wa.me', () => {
