@@ -80,10 +80,10 @@ export interface Evento {
     readonly texto: string
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
-    /** Texto dentro del desplegable de apoyo económico, antes de los datos bancarios. */
+    /** Texto de la sección Apoyo económico, antes de los datos bancarios. */
     readonly textoApoyo: string
-    /** Botón que despliega el apoyo económico (solo si hay datos bancarios). */
-    readonly botonApoyo: string
+    /** Título de la sección Apoyo económico (solo se muestra si hay datos bancarios). */
+    readonly tituloApoyo: string
   }
   readonly confirmacion: {
     readonly fechaLimite: string
@@ -121,8 +121,8 @@ export const evento = {
   frase: 'El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección.',
   autorFrase: 'Antoine de Saint-Exupéry',
   historia: [
-    'Nos conocimos en la universidad, estudiando la misma carrera: Ingeniería en Sistemas Computacionales. Octavio le pedía un beso a Leslie, “como de broma”.',
-    'Un día, caminando por Reforma en época de Día de Muertos, la broma dejó de ser broma. No fue algo formal, pero ahí empezó todo. Y hoy, aquí estamos: ¡nos casamos!',
+    'Nos conocimos en la universidad, donde estudiamos la misma carrera: Ingeniería en Sistemas Computacionales.',
+    'Nuestra relación comenzó en época de Día de Muertos, durante una caminata por Reforma. Desde entonces seguimos caminando juntos, y hoy queremos compartir con ustedes el inicio de una nueva etapa.',
   ],
   saludoGeneral: 'Con mucha alegría queremos compartir contigo uno de los días más importantes de nuestra vida.',
   ceremonia: {
@@ -179,7 +179,7 @@ export const evento = {
     lluviaDeSobres: true,
     textoSobres: 'El día de la boda habrá lluvia de sobres.',
     textoApoyo: 'Si no puedes acompañarnos o prefieres hacerlo a distancia, puedes apoyarnos por transferencia o depósito a esta cuenta.',
-    botonApoyo: 'Apoyo económico',
+    tituloApoyo: 'Apoyo económico',
   },
   confirmacion: {
     fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',

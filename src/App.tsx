@@ -1,3 +1,4 @@
+import { ApoyoEconomico } from './components/secciones/ApoyoEconomico'
 import { Bienvenida } from './components/secciones/Bienvenida'
 import { Confirmacion } from './components/secciones/Confirmacion'
 import { CuentaRegresiva } from './components/secciones/CuentaRegresiva'
@@ -25,6 +26,7 @@ export default function App() {
         <Itinerario />
         <FotoInterludio />
         <Vestimenta />
+        <ApoyoEconomico />
         <Galeria />
         <Confirmacion />
         <Regalos />
