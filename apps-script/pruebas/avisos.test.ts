@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { AHORA, crearEntorno, ENCABEZADOS_AVISOS, parametrosDe, URL_HOJA, type Celda } from './entorno'
+import { AHORA, crearEntorno, datosDe, ENCABEZADOS_AVISOS, PROPIEDADES_COMPLETAS, URL_HOJA, type Celda } from './entorno'
 
 const SI = {
   accion: 'rsvp',
@@ -14,7 +14,10 @@ const SI = {
 
 const NO = { ...SI, asistira: false, asistentes: 0, nombres: [], restricciones: '', mensaje: '' }
 
-const URL_CALLMEBOT = 'https://api.callmebot.com/whatsapp.php'
+const URL_TEXTMEBOT = 'https://api.textmebot.com/send.php'
+
+/** Plan de TextMeBot con varios destinatarios: los dos teléfonos usan la misma clave. */
+const MISMA_CLAVE = { ...PROPIEDADES_COMPLETAS, WHATSAPP_NOVIOS: '+5215511111111:claveUnica1, +5215522222222:claveUnica1' }
 
 /** Filas de la hoja "Avisos" sin el encabezado. */
 function avisos(entorno: ReturnType<typeof crearEntorno>) {
@@ -41,27 +44,41 @@ describe('avisos a los novios al recibir una respuesta', () => {
     }
   })
 
-  it('manda un WhatsApp a cada novio por CallMeBot, con su propia clave', () => {
+  it('manda un WhatsApp a cada novio por TextMeBot, con su propia clave', () => {
     const entorno = crearEntorno()
     entorno.post(SI)
 
     expect(entorno.peticiones).toHaveLength(2)
-    const [primera, segunda] = entorno.peticiones.map((peticion) => peticion.url)
-    expect(primera.startsWith(`${URL_CALLMEBOT}?`)).toBe(true)
-    expect(segunda.startsWith(`${URL_CALLMEBOT}?`)).toBe(true)
-    expect(parametrosDe(primera).get('phone')).toBe('+5215511111111')
-    expect(parametrosDe(primera).get('apikey')).toBe('9081726')
-    expect(parametrosDe(segunda).get('phone')).toBe('+5215522222222')
-    expect(parametrosDe(segunda).get('apikey')).toBe('3645207')
-    for (const url of [primera, segunda]) {
-      const texto = parametrosDe(url).get('text') ?? ''
-      expect(texto).toContain('Familia Pérez López — asistirán 2 de 4')
-      expect(texto).toContain('Ana Pérez, Luis Pérez')
-      expect(texto).toContain('5 personas confirmadas')
+    const [primera, segunda] = entorno.peticiones.map(datosDe)
+    expect(primera).toMatchObject({ recipient: '+5215511111111', apikey: '9081726', json: 'yes' })
+    expect(segunda).toMatchObject({ recipient: '+5215522222222', apikey: '3645207', json: 'yes' })
+    for (const { text } of [primera, segunda]) {
+      expect(text).toContain('Familia Pérez López — asistirán 2 de 4')
+      expect(text).toContain('Ana Pérez, Luis Pérez')
+      expect(text).toContain('5 personas confirmadas')
     }
+  })
+
+  it('manda los datos en el cuerpo (POST): ni la clave ni el teléfono van en la dirección', () => {
+    const entorno = crearEntorno()
+    entorno.post(SI)
     for (const peticion of entorno.peticiones) {
-      expect(peticion.opciones).toMatchObject({ muteHttpExceptions: true })
+      expect(peticion.url).toBe(URL_TEXTMEBOT)
+      expect(peticion.opciones).toMatchObject({ method: 'post', muteHttpExceptions: true })
     }
+  })
+
+  it('con la misma clave para los dos, espera 5 segundos entre un mensaje y otro', () => {
+    const entorno = crearEntorno({ propiedades: MISMA_CLAVE })
+    entorno.post(SI)
+    expect(entorno.peticiones.map((peticion) => datosDe(peticion).recipient)).toEqual(['+5215511111111', '+5215522222222'])
+    expect(entorno.pausas).toEqual([{ milisegundos: 5000, trasPeticiones: 1 }])
+  })
+
+  it('con claves distintas no hace esperar al invitado', () => {
+    const entorno = crearEntorno()
+    entorno.post(SI)
+    expect(entorno.pausas).toEqual([])
   })
 
   it('con 1 persona usa el singular', () => {
@@ -74,7 +91,7 @@ describe('avisos a los novios al recibir una respuesta', () => {
     const entorno = crearEntorno()
     entorno.post(NO)
     expect(entorno.correos[0].subject).toBe('Confirmación: Familia Pérez López — no podrá asistir')
-    expect(parametrosDe(entorno.peticiones[0].url).get('text')).toContain('Familia Pérez López — no podrá asistir')
+    expect(datosDe(entorno.peticiones[0]).text).toContain('Familia Pérez López — no podrá asistir')
   })
 
   it('un cambio de respuesta se avisa como cambio e incluye la respuesta anterior', () => {
@@ -85,7 +102,7 @@ describe('avisos a los novios al recibir una respuesta', () => {
     expect(cambio).toHaveLength(2)
     expect(cambio[0].subject).toBe('Cambio de respuesta: Familia Pérez López — no podrá asistir')
     expect(cambio[0].body).toContain('Respuesta anterior')
-    expect(parametrosDe(entorno.peticiones[2].url).get('text')).toContain('Cambio de respuesta')
+    expect(datosDe(entorno.peticiones[2]).text).toContain('Cambio de respuesta')
   })
 
   it('anota cada aviso en la hoja "Avisos" (la crea si no existe)', () => {
@@ -107,7 +124,7 @@ describe('avisos a los novios al recibir una respuesta', () => {
     }
     expect(filas[0][3]).toBe('Confirmación: Familia Pérez López — asistirán 2 de 4')
     expect(filas[0][4]).toContain('Ana Pérez, Luis Pérez')
-    // La clave de CallMeBot nunca se escribe en la hoja.
+    // La clave de TextMeBot nunca se escribe en la hoja.
     expect(JSON.stringify(entorno.hoja('Avisos').celdas)).not.toContain('9081726')
     expect(JSON.stringify(entorno.hoja('Avisos').celdas)).not.toContain('3645207')
     expect(entorno.hoja('Avisos').formulas.size).toBe(0)
@@ -126,9 +143,12 @@ describe('avisos a los novios al recibir una respuesta', () => {
   })
 
   it.each<[string, { codigo: number; texto: string } | Error, string]>([
-    ['CallMeBot rechaza la clave', { codigo: 200, texto: 'APIKey is invalid. You need to get a new one.' }, 'APIKey is invalid'],
-    ['CallMeBot responde 500', { codigo: 500, texto: 'Internal Server Error' }, '500'],
-    ['no hay conexión', new Error('DNS error: api.callmebot.com'), 'DNS error'],
+    // TextMeBot contesta sus errores con HTTP 201: hay que leer el JSON (respuestas reales, 2026-12-26).
+    ['TextMeBot rechaza la clave', { codigo: 201, texto: '{"status":"error","comment":"Invalid APIkey"}' }, 'TextMeBot: Invalid APIkey'],
+    ['error sin explicación', { codigo: 201, texto: '{"status":"error"}' }, 'TextMeBot: {"status":"error"}'],
+    ['error en HTML', { codigo: 201, texto: '<u><p style="color:Tomato;">ERROR</u>: Invalid Premium APIkey</p>' }, 'TextMeBot: ERROR: Invalid Premium APIkey'],
+    ['TextMeBot responde 500', { codigo: 500, texto: 'Internal Server Error' }, 'HTTP 500: Internal Server Error'],
+    ['no hay conexión', new Error('DNS error: api.textmebot.com'), 'DNS error'],
   ])('si el WhatsApp falla (%s) el aviso queda pendiente', (_caso, respuesta, error) => {
     const entorno = crearEntorno()
     entorno.control.respuestaHttp = () => respuesta
@@ -140,6 +160,17 @@ describe('avisos a los novios al recibir una respuesta', () => {
       expect(fila.slice(5, 7)).toEqual(['Pendiente', 1])
       expect(fila[7]).toContain(error)
     }
+  })
+
+  it.each<[string, { codigo: number; texto: string }]>([
+    ['JSON', { codigo: 200, texto: '{"status":"success","comment":"No errors"}' }],
+    ['texto', { codigo: 200, texto: 'Message sent' }],
+  ])('una respuesta correcta en %s cuenta como enviado', (_caso, respuesta) => {
+    const entorno = crearEntorno()
+    entorno.control.respuestaHttp = () => respuesta
+    entorno.post(SI)
+    const whatsapp = avisos(entorno).filter((fila) => fila[1] === 'WhatsApp')
+    expect(whatsapp.map((fila) => fila.slice(5))).toEqual([['Enviado', 1, ''], ['Enviado', 1, '']])
   })
 
   it('si se acabó la cuota diaria de correo no lo intenta y lo deja pendiente', () => {
@@ -168,8 +199,7 @@ describe('avisos a los novios al recibir una respuesta', () => {
     })
     entorno.post(SI)
     expect(entorno.correos.map((correo) => correo.to)).toEqual(['leslie@correo.invalid'])
-    expect(parametrosDe(entorno.peticiones[0].url).get('phone')).toBe('+5215511111111')
-    expect(parametrosDe(entorno.peticiones[0].url).get('apikey')).toBe('9081726')
+    expect(datosDe(entorno.peticiones[0])).toMatchObject({ recipient: '+5215511111111', apikey: '9081726' })
   })
 })
 
@@ -199,8 +229,7 @@ describe('reintentarAvisos (cada 15 minutos)', () => {
       }),
     ])
     expect(entorno.peticiones).toHaveLength(1)
-    expect(parametrosDe(entorno.peticiones[0].url).get('phone')).toBe('+5215522222222')
-    expect(parametrosDe(entorno.peticiones[0].url).get('apikey')).toBe('3645207')
+    expect(datosDe(entorno.peticiones[0])).toMatchObject({ recipient: '+5215522222222', apikey: '3645207' })
     expect(avisos(entorno).map((fila) => fila.slice(5))).toEqual([
       ['Enviado', 2, ''],
       ['Enviado', 3, ''],
@@ -217,6 +246,23 @@ describe('reintentarAvisos (cada 15 minutos)', () => {
     expect(filas[0].slice(5, 7)).toEqual(['Pendiente', 4])
     expect(filas[1].slice(5, 7)).toEqual(['Fallido', 5])
     expect(filas[1][7]).toContain('500')
+  })
+
+  it('también espera entre los pendientes que usan la misma clave', () => {
+    const entorno = crearEntorno({
+      propiedades: MISMA_CLAVE,
+      avisos: [
+        pendiente('WhatsApp', '+5215511111111', 1),
+        pendiente('WhatsApp', '+5215522222222', 1),
+        pendiente('WhatsApp', '+5215511111111', 1),
+      ],
+    })
+    entorno.llamar('reintentarAvisos')
+    expect(entorno.peticiones).toHaveLength(3)
+    expect(entorno.pausas).toEqual([
+      { milisegundos: 5000, trasPeticiones: 1 },
+      { milisegundos: 5000, trasPeticiones: 2 },
+    ])
   })
 
   it('no toca los avisos enviados ni los fallidos', () => {

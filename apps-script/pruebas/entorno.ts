@@ -379,6 +379,8 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
 
   const correos: CorreoEnviado[] = []
   const peticiones: PeticionHttp[] = []
+  /** Pausas de Utilities.sleep y cuántas peticiones HTTP iban al hacerlas. */
+  const pausas: { milisegundos: number; trasPeticiones: number }[] = []
   const alertas: string[] = []
   const menus: { nombre: string; elementos: [string, string][] }[] = []
   const disparadores: { funcion: string; minutos: number }[] = []
@@ -392,8 +394,8 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     /** Devuelve un mensaje para que sendEmail lance un error con él, o null para enviarlo. */
     fallaCorreo: (() => null) as (para: string) => string | null,
     /** Respuesta de UrlFetchApp.fetch; un Error hace que fetch lo lance. */
-    respuestaHttp: (() => ({ codigo: 200, texto: 'Message queued. You will receive it in a few seconds.' })) as (
-      url: string,
+    respuestaHttp: (() => ({ codigo: 200, texto: '{"status":"success"}' })) as (
+      peticion: PeticionHttp,
     ) => RespuestaHttp | Error,
   }
 
@@ -442,8 +444,9 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     },
     UrlFetchApp: {
       fetch(url: string, opcionesFetch?: Record<string, unknown>) {
-        peticiones.push({ url, opciones: opcionesFetch })
-        const respuesta = control.respuestaHttp(url)
+        const peticion = { url, opciones: opcionesFetch }
+        peticiones.push(peticion)
+        const respuesta = control.respuestaHttp(peticion)
         if (respuesta instanceof Error) throw respuesta
         return { getResponseCode: () => respuesta.codigo, getContentText: () => respuesta.texto }
       },
@@ -507,7 +510,10 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     },
     Utilities: {
       getUuid: () => randomUUID(),
-      sleep: () => {},
+      sleep(milisegundos: number) {
+        // Se anota cuántas peticiones iban, para saber entre cuáles se hizo la pausa.
+        pausas.push({ milisegundos, trasPeticiones: peticiones.length })
+      },
     },
     ContentService: {
       MimeType: { JSON: 'application/json', TEXT: 'text/plain' },
@@ -581,6 +587,7 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     },
     correos,
     peticiones,
+    pausas,
     alertas,
     menus,
     disparadores,
@@ -608,9 +615,9 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
 
 export type Entorno = ReturnType<typeof crearEntorno>
 
-/** Parámetros de una URL (para revisar las peticiones a CallMeBot o los links de wa.me). */
-export function parametrosDe(url: string) {
-  return new URL(url).searchParams
+/** Datos que una petición manda en el cuerpo (como los WhatsApp de TextMeBot). */
+export function datosDe(peticion: PeticionHttp): Record<string, unknown> {
+  return { ...(peticion.opciones?.payload as Record<string, unknown> | undefined) }
 }
 
 /** Fila de "Invitados" que tiene ese código (1 = encabezado). */
