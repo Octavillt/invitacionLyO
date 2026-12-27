@@ -47,7 +47,8 @@ describe('src/config/evento.ts', () => {
     expect(evento.regalos.texto).toContain('Tu presencia es nuestro mejor regalo')
     expect(evento.regalos.lluviaDeSobres).toBe(true)
     expect(evento.regalos.textoSobres).toBe('El día de la boda habrá lluvia de sobres.')
-    expect(evento.regalos.botonApoyo).toBe('Apoyo económico')
+    expect(evento.regalos.tituloApoyo).toBe('Apoyo económico')
+    expect('botonApoyo' in evento.regalos).toBe(false)
     // El apoyo económico es sobre todo para quien no podrá asistir.
     expect(evento.regalos.textoApoyo).toContain('Si no puedes acompañarnos')
     expect('botonDatos' in evento.regalos).toBe(false)
