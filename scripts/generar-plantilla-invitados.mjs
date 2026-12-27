@@ -24,7 +24,8 @@ const GRUPOS = [
   'Amigos de Leslie',
   'Amigos de Octavio',
   'Amigos en común',
-  'Trabajo',
+  'Trabajo Leslie',
+  'Trabajo Octavio',
   'Otro',
 ]
 
@@ -65,7 +66,7 @@ const INSTRUCCIONES = [
   '3) "Pases": cuántos lugares tiene esa invitación (de 1 a 20).',
   '4) "Teléfono (WhatsApp)": 10 dígitos, sin espacios ni guiones (ej. 5512345678); lo usamos para enviarles la invitación por WhatsApp.',
   '5) "Correo", "Grupo" y "Notas" son opcionales; "Notas" es solo para ustedes.',
-  '6) "Invitación enviada": márquenla en "Sí" cuando ya hayan mandado esa invitación.',
+  '6) "Invitación enviada": se marca sola si la mandan desde el menú Invitación; si la mandan por su cuenta, márquenla en "Sí".',
   '7) Las columnas H a P (Código, Link personal, Enviar por WhatsApp, Estado, Asistentes…) y la hoja "Respuestas" las llena el sistema: no las modifiques.',
   '8) La hoja "Resumen" se calcula sola.',
 ]

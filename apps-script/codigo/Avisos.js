@@ -44,20 +44,46 @@ function avisarRespuesta(aviso) {
   })
 }
 
-/** Envía un WhatsApp con CallMeBot. Devuelve '' si salió bien o el texto del error. */
-function enviarWhatsApp(destino, texto) {
-  const url =
-    URL_CALLMEBOT + '?phone=' + encodeURIComponent(destino.telefono) +
-    '&text=' + encodeURIComponent(texto) + '&apikey=' + encodeURIComponent(destino.apikey)
+/** Claves de TextMeBot ya usadas en esta ejecución (Apps Script empieza de cero en cada una). */
+var clavesUsadas = {}
+
+/** Lee la respuesta de TextMeBot: '' si salió bien o el texto del error. Sus errores llegan con HTTP 201. */
+function errorDeTextMeBot(codigo, contenido) {
+  if (codigo < 200 || codigo >= 300) return 'HTTP ' + codigo + ': ' + contenido.slice(0, 200)
   try {
-    const respuesta = UrlFetchApp.fetch(url, { muteHttpExceptions: true })
-    const codigo = respuesta.getResponseCode()
-    const contenido = respuesta.getContentText()
-    if (codigo >= 200 && codigo < 300 && !/error|invalid/i.test(contenido)) return ''
-    return 'HTTP ' + codigo + ': ' + contenido.slice(0, 200)
+    const datos = JSON.parse(contenido)
+    if (!/error|fail/i.test(String(datos.status))) return ''
+    return 'TextMeBot: ' + String(datos.comment || contenido).slice(0, 200)
+  } catch (error) {
+    // No era JSON: se busca el error en el texto, sin etiquetas HTML.
+    const texto = contenido.replace(/<[^>]*>/g, '').trim()
+    return /error|invalid/i.test(texto) ? 'TextMeBot: ' + texto.slice(0, 200) : ''
+  }
+}
+
+/**
+ * Envía un WhatsApp con TextMeBot. Devuelve '' si salió bien o el texto del error.
+ * Va por POST para que la clave no aparezca en la dirección (ni en los errores de conexión)
+ * y para que quepan los mensajes largos.
+ */
+function mandarPorTextMeBot(destino, texto) {
+  try {
+    const respuesta = UrlFetchApp.fetch(URL_TEXTMEBOT, {
+      method: 'post',
+      payload: { recipient: destino.telefono, apikey: destino.apikey, text: texto, json: 'yes' },
+      muteHttpExceptions: true,
+    })
+    return errorDeTextMeBot(respuesta.getResponseCode(), respuesta.getContentText())
   } catch (error) {
     return mensajeDeError(error)
   }
+}
+
+/** Aviso por WhatsApp a un novio: si su clave ya se usó en esta ejecución, espera un poco antes. */
+function enviarWhatsApp(destino, texto) {
+  if (clavesUsadas[destino.apikey]) Utilities.sleep(PAUSA_WHATSAPP_MS)
+  clavesUsadas[destino.apikey] = true
+  return mandarPorTextMeBot(destino, texto)
 }
 
 /**
@@ -93,19 +119,9 @@ function intentarAviso(aviso, config) {
   return aviso
 }
 
-function hojaAvisos() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet()
-  let hoja = libro.getSheetByName(HOJA_AVISOS)
-  if (!hoja) {
-    hoja = libro.insertSheet(HOJA_AVISOS)
-    hoja.appendRow(ENCABEZADOS_AVISOS)
-  }
-  return hoja
-}
-
 /** Anota un aviso en "Avisos". Nunca escribe la apikey. */
 function registrarAviso(aviso) {
-  hojaAvisos().appendRow([
+  hojaDeRegistro(HOJA_AVISOS, ENCABEZADOS_AVISOS).appendRow([
     ahora(),
     aviso.canal,
     comoTexto(aviso.destino),

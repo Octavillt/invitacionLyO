@@ -2,7 +2,7 @@
 
 ## Qué es
 
-El servidor de confirmaciones **vive en la hoja de Google de ustedes**: es un pequeño programa de Google Apps Script que se pega dentro de la propia hoja, es gratis y no necesita ningún servidor propio. Cuando un invitado confirma desde la invitación, el programa guarda su respuesta en la hoja **"Invitados"** (columnas K a P) y en la hoja **"Respuestas"**, les avisa a los dos por correo y por WhatsApp, y anota cada aviso en la hoja **"Avisos"**. Si un aviso falla, se reintenta solo cada 15 minutos (hasta 5 veces).
+El servidor de confirmaciones **vive en la hoja de Google de ustedes**: es un pequeño programa de Google Apps Script que se pega dentro de la propia hoja, es gratis y no necesita ningún servidor propio. Cuando un invitado confirma desde la invitación, el programa guarda su respuesta en la hoja **"Invitados"** (columnas K a P) y en la hoja **"Respuestas"**, les avisa a los dos por correo y por WhatsApp, y anota cada aviso en la hoja **"Avisos"** y cada envío de invitaciones o recordatorios en la hoja **"Envíos"**. Si un aviso falla, se reintenta solo cada 15 minutos (hasta 5 veces).
 
 ## 1. Dos hojas
 
@@ -13,15 +13,21 @@ Suban `docs/plantilla-invitados.xlsx` a Google Drive **dos veces** y conviértan
 
 Las pruebas nunca tocan la lista real: si algo se rompe mientras están aprendiendo, solo se afecta la hoja de prueba.
 
-## 2. Activar CallMeBot (cada novio, una vez)
+## 2. Conectar TextMeBot (una vez)
 
-Para que les lleguen los WhatsApp:
+Los WhatsApp salen por [TextMeBot](https://textmebot.com/), un servicio de pago que envía los mensajes desde el WhatsApp que ustedes conecten:
 
-1. Entren a <https://www.callmebot.com/blog/free-api-whatsapp-messages/> y busquen el número de teléfono de CallMeBot que indica la página.
-2. Guárdenlo en sus contactos y envíenle por WhatsApp el mensaje `I allow callmebot to send me messages` (tal cual, en inglés).
-3. CallMeBot les responde con su **apikey**, un número personal. No la compartan ni la pongan en el repo: cada uno guarda la suya en el paso 4.
+1. Al contratarlo llega un correo con la **apikey** y un enlace para conectar el número. Ábranlo y vinculen el WhatsApp; queda en **WhatsApp → Ajustes → Dispositivos vinculados**.
+2. No compartan la apikey ni la pongan en el repo: se guarda en el paso 4.
 
-CallMeBot es un servicio gratuito y no oficial; si un día falla, el correo llega de todos modos y el WhatsApp queda pendiente para reintentarse.
+Según el plan:
+
+- **Varios destinatarios:** una sola apikey sirve para los dos teléfonos; se repite en cada uno.
+- **1 destinatario:** solo envía al propio número conectado. Para avisarles a los dos, cada uno necesita su propia apikey.
+
+El aviso al mismo número que está conectado llega al chat con ustedes mismos, y puede que el teléfono no suene.
+
+TextMeBot no es un servicio oficial de WhatsApp. Si un día falla o se desvincula el dispositivo, el correo llega de todos modos y el WhatsApp queda pendiente para reintentarse.
 
 ## 3. Subir el código a cada hoja
 
@@ -43,16 +49,20 @@ En el editor creen un archivo por cada `.js` de `apps-script/codigo/`, con el mi
 
 ## 4. Propiedades del script
 
-En el editor: **Configuración del proyecto ⚙️ → Propiedades del script**. Agreguen estas cuatro propiedades (una fila por cada una):
+En el editor: **Configuración del proyecto ⚙️ → Propiedades del script**. Agreguen estas propiedades (una fila por cada una):
 
 | Propiedad | Ejemplo | Para qué |
 | --- | --- | --- |
 | `CORREOS_NOVIOS` | `leslie@ejemplo.com, octavio@ejemplo.com` | Los correos de los dos, separados por comas |
-| `WHATSAPP_NOVIOS` | `+5215512345678:1234567, +5215587654321:7654321` | Teléfono con `+52`, luego `:` y la apikey de CallMeBot de esa persona |
+| `WHATSAPP_NOVIOS` | `+5215512345678:apikey, +5215587654321:apikey` | Teléfono con `+52`, luego `:` y la apikey de TextMeBot (paso 2). Los teléfonos se separan con una coma |
+| `APIKEY_OCTAVIO` | la apikey de TextMeBot | Las invitaciones de sus grupos, "Amigos en común" y "Otro" salen del WhatsApp conectado a esta clave |
+| `APIKEY_LESLIE` | la apikey de TextMeBot | Las invitaciones de los grupos de Leslie salen del WhatsApp conectado a esta clave. Si falta, esas no se envían |
 | `URL_SITIO` | Real: `https://invitacionlyo.online/` · Prueba: `https://octavillt.github.io/invitacionLyO/` | La dirección de los links personales |
 | `PIN_PANEL` | `482916` (uno inventado, que no sea una fecha) | El PIN del panel privado; mínimo 6 caracteres (se recomiendan de 6 a 8 dígitos) |
 
-Si CallMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
+`WHATSAPP_NOVIOS` dice quién **recibe** los avisos de confirmación; las dos `APIKEY_…` dicen desde qué número **salen** las invitaciones. En la hoja de prueba pueden poner la misma apikey en las dos para probar con un solo número.
+
+Si TextMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
 
 ## 5. Autorizar y probar
 
@@ -73,9 +83,13 @@ Si CallMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
 
 ## 7. Generar los links y enviar las invitaciones
 
-1. Llenen las columnas A a G (Nombre, Pases, Teléfono, Correo, Grupo, Invitación enviada, Notas) y usen **Invitación → Generar códigos y links**. Se llena el código de cada invitación (columna H), su link personal (I) y el botón **"Enviar invitación"** de la columna J, que abre WhatsApp con el mensaje y el link ya escritos.
-2. Marquen **"Invitación enviada"** en Sí.
-3. Si agregan invitados, vuelvan a correrlo: los códigos que ya existen no cambian.
+1. Llenen las columnas A a G (Nombre, Pases, Teléfono, Correo, Grupo, Invitación enviada, Notas) y usen **Invitación → Generar códigos y links**. Se llena el código de cada invitación (columna H), su link personal (I) y el botón **"Enviar invitación"** (J). También actualiza la lista de grupos: si alguien seguía en "Trabajo", la hoja pide cambiarlo por "Trabajo Leslie" o "Trabajo Octavio".
+2. Usen **Invitación → Enviar invitaciones**. Muestra a quiénes les llega y desde qué número, y pide confirmar. Manda 10 por tanda, con 20 a 30 segundos entre mensajes, y marca **"Invitación enviada"** en Sí. Para seguir con las demás, vuelvan a elegir la opción.
+3. Unos días después, **Invitación → Enviar recordatorios** les escribe a los que tienen la invitación y no han respondido. Espera 5 días entre un mensaje y otro a la misma persona.
+4. Cada intento queda en la hoja **"Envíos"**. Si uno falla, ahí está el motivo; no se marca como enviado y se intenta de nuevo en la siguiente tanda.
+5. Si agregan invitados, vuelvan al paso 1: los códigos que ya existen no cambian.
+
+WhatsApp puede bloquear un número que manda muchos mensajes parecidos en poco tiempo. Manden pocas tandas al día y usen el botón **"Enviar invitación"** de la columna J con quien no tenga guardado su número: abre WhatsApp con el mensaje ya escrito y sale del WhatsApp de quien le da clic. En ese caso, marquen "Invitación enviada" en Sí a mano.
 
 ## 8. Panel privado
 

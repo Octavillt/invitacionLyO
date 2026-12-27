@@ -46,7 +46,7 @@ function invitadoParaPanel(invitado) {
     telefono: invitado.telefono,
     correo: invitado.correo,
     grupo: invitado.grupo,
-    enviada: /^s[ií]$/i.test(invitado.enviada),
+    enviada: yaEnviada(invitado),
     notas: invitado.notas,
     link: invitado.link,
     estado: estadoParaSitio(invitado.estado),
