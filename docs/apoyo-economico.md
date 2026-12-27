@@ -2,7 +2,7 @@
 
 ## Dónde aparecen los datos bancarios
 
-La sección **Apoyo económico** está entre "Código de vestimenta" y "Galería". El mensaje para quien no podrá asistir o prefiera apoyar a distancia y los datos bancarios están siempre a la vista. Debajo del mensaje se muestran el banco, el titular y los números configurados: CLABE interbancaria, número de cuenta o número de tarjeta.
+La sección **Apoyo económico** está entre "Código de vestimenta" y "Galería". El mensaje para quien no podrá asistir o prefiera apoyar a distancia está siempre a la vista en la tarjeta. Los datos bancarios están ocultos al inicio. Debajo del mensaje, el botón **Datos bancarios** permite desplegar u ocultar el banco, el titular y los números configurados: CLABE interbancaria, número de cuenta o número de tarjeta.
 
 Cada número se muestra en grupos de 4 dígitos y tiene un botón **Copiar** que lo copia al portapapeles sin espacios. Los lectores de pantalla también anuncian la confirmación (por ejemplo, "CLABE copiada").
 
@@ -35,4 +35,4 @@ VITE_APOYO_TITULAR=Titular de Ejemplo
 VITE_APOYO_CLABE=002180000000000000   # dato ficticio, solo para probar
 ```
 
-Luego corre `pnpm dev` (o `pnpm build && pnpm preview`) y busca **Apoyo económico** entre "Código de vestimenta" y "Galería". Debajo del mensaje verás el banco, el titular y la CLABE de prueba con su botón **Copiar**. Nunca pongan los datos reales en este archivo si piensan compartir el proyecto: los reales van solo en Hostinger.
+Luego corre `pnpm dev` (o `pnpm build && pnpm preview`) y busca **Apoyo económico** entre "Código de vestimenta" y "Galería". Pulsa **Datos bancarios** debajo del mensaje para ver el banco, el titular y la CLABE de prueba con su botón **Copiar**. Vuelve a pulsar **Datos bancarios** para ocultarlos y comprueba que el mensaje sigue a la vista en la tarjeta. Nunca pongan los datos reales en este archivo si piensan compartir el proyecto: los reales van solo en Hostinger.
