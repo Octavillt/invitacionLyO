@@ -39,7 +39,7 @@ Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue la
 
 ## Apoyo económico
 
-Entre "Código de vestimenta" y "Galería", la sección **Apoyo económico** muestra siempre el mensaje para quien no podrá asistir o prefiera apoyar a distancia y los datos bancarios de los novios. Cada número tiene un botón **Copiar**.
+Entre "Código de vestimenta" y "Galería", la tarjeta **Apoyo económico** muestra siempre el mensaje para quien no podrá asistir o prefiera apoyar a distancia. Los datos bancarios de los novios están ocultos al inicio. El botón **Datos bancarios** permite desplegarlos u ocultarlos debajo del mensaje, dentro de la misma tarjeta. Cada número tiene un botón **Copiar**.
 
 Si falta el banco o el titular, o si ningún número es válido, se omite toda la sección **Apoyo económico**. **Regalos** sigue al final con el agradecimiento y el aviso de lluvia de sobres.
 
