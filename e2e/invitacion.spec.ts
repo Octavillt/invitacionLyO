@@ -7,6 +7,7 @@ const SECCIONES = [
   'detalles',
   'itinerario',
   'vestimenta',
+  'apoyo-economico',
   'galeria',
   'confirmacion',
   'regalos',
@@ -329,8 +330,7 @@ test.describe('invitación', () => {
     expect(respuesta.headers()['content-type']).toContain('image/jpeg')
   })
 
-  test('regalos: discreto, al final, y el apoyo económico se despliega y se copia', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('regalos: discreto, al final y sin el apoyo económico', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     // Ya no hay mesa de regalos.
@@ -345,7 +345,7 @@ test.describe('invitación', () => {
     if (!confirmacion || !caja || !pie) throw new Error('faltan cajas')
     expect(caja.y).toBeGreaterThanOrEqual(confirmacion.y + confirmacion.height - 1)
     expect(caja.y + caja.height).toBeLessThanOrEqual(pie.y + 1)
-    // Discreto: cerrado cabe en una pantalla y su título es más chico que el de las demás secciones.
+    // Discreto: cabe en una pantalla y su título es más chico que el de las demás secciones.
     expect(caja.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0)
     const titulo = seccion.getByRole('heading', { level: 2, name: 'Regalos' })
     await expect(titulo).toBeVisible()
@@ -355,26 +355,38 @@ test.describe('invitación', () => {
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
     expect(tamañoTitulo).toBeLessThan(tamañoOtro)
     await expect(seccion.getByText('El día de la boda habrá lluvia de sobres.')).toBeVisible()
-    // El apoyo económico (texto y datos) empieza oculto.
-    const boton = seccion.getByRole('button', { name: 'Apoyo económico' })
-    await expect(boton).toHaveAttribute('aria-expanded', 'false')
-    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeHidden()
-    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
-    const medidaBoton = await boton.boundingBox()
-    expect(medidaBoton?.height ?? 0).toBeGreaterThanOrEqual(44)
-    // Al desplegar aparecen y se pueden copiar.
-    await boton.click()
-    await expect(boton).toHaveAttribute('aria-expanded', 'true')
+    await expect(seccion.getByText('Apoyo económico')).toHaveCount(0)
+    await expect(seccion.getByRole('button')).toHaveCount(0)
+  })
+
+  test('apoyo económico: visible entre vestimenta y galería, discreto, y se copia', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const seccion = page.locator('section#apoyo-economico')
+    await seccion.scrollIntoViewIfNeeded()
+    // Justo después de "Código de vestimenta" y justo antes de la galería.
+    const vestimenta = await page.locator('section#vestimenta').boundingBox()
+    const caja = await seccion.boundingBox()
+    const galeria = await page.locator('section#galeria').boundingBox()
+    if (!vestimenta || !caja || !galeria) throw new Error('faltan cajas')
+    expect(Math.abs(caja.y - (vestimenta.y + vestimenta.height))).toBeLessThanOrEqual(1)
+    expect(Math.abs(galeria.y - (caja.y + caja.height))).toBeLessThanOrEqual(1)
+    // A la vista sin tocar nada.
     await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
     await expect(seccion.getByText('Banco de Ejemplo')).toBeVisible()
+    await expect(seccion.getByText('Titular de Ejemplo')).toBeVisible()
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeVisible()
+    await expect(seccion.locator('[aria-expanded]')).toHaveCount(0)
+    // Discreto: cabe en una pantalla y su título es más chico que el de las demás secciones.
+    expect(caja.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0)
+    const tamaño = (el: Element) => parseFloat(getComputedStyle(el).fontSize)
+    const titulo = seccion.getByRole('heading', { level: 2, name: 'Apoyo económico' })
+    await expect(titulo).toBeVisible()
+    expect(await titulo.evaluate(tamaño)).toBeLessThan(await page.locator('section#vestimenta h2').evaluate(tamaño))
     await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
     await expect(seccion.getByRole('status')).toHaveText(/CLABE copiada/)
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('002180000000000000')
-    // Se vuelven a ocultar.
-    await boton.click()
-    await expect(boton).toHaveAttribute('aria-expanded', 'false')
-    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
   })
 
   test('vestimenta: "colores que sí" con nombre, y los muñecos cambian de color', async ({ page }) => {

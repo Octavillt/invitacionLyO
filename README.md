@@ -39,7 +39,9 @@ Las fotos de los novios están en **`public/fotos/`**. Para cambiarlas, sigue la
 
 ## Apoyo económico
 
-En **Regalos**, el botón **Apoyo económico** despliega primero un mensaje para quien no podrá asistir o prefiera apoyar a distancia y luego los datos bancarios de los novios. Cada número tiene un botón **Copiar**.
+Entre "Código de vestimenta" y "Galería", la sección **Apoyo económico** muestra siempre el mensaje para quien no podrá asistir o prefiera apoyar a distancia y los datos bancarios de los novios. Cada número tiene un botón **Copiar**.
+
+Si falta el banco o el titular, o si ningún número es válido, se omite toda la sección **Apoyo económico**. **Regalos** sigue al final con el agradecimiento y el aviso de lluvia de sobres.
 
 Como el repo es público, esos datos **no viven en el código**: se configuran como variables de entorno (`VITE_APOYO_*`) en el hosting al compilar. Cómo configurarlas en Hostinger y cómo probarlas en local: **`docs/apoyo-economico.md`**.
 

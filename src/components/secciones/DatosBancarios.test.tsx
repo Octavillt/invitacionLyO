@@ -30,7 +30,7 @@ describe('DatosBancarios', () => {
     expect(screen.getByText('0021 8000 0000 0000 00')).toBeInTheDocument()
     expect(screen.getByText('0123 4567 89')).toBeInTheDocument()
     expect(screen.getByText('4000 0000 0000 0002')).toBeInTheDocument()
-    // El título y el texto los pone la sección Regalos: aquí solo van los datos.
+    // El título y el texto los pone la sección Apoyo económico: aquí solo van los datos.
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
 

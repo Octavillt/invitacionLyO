@@ -49,7 +49,7 @@ async function copiarAlPortapapeles(texto: string): Promise<boolean> {
   return copiado
 }
 
-/** Banco, titular y números con botón de copiar (dentro de la sección Regalos). */
+/** Banco, titular y números con botón de copiar (dentro de la sección Apoyo económico). */
 export function DatosBancarios({ datos }: PropsDatosBancarios) {
   const [aviso, setAviso] = useState<string | null>(null)
 
