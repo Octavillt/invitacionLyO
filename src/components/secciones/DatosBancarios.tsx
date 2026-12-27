@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ApoyoEconomico as DatosApoyo } from '../../config/apoyo'
+import type { CuentaApoyo } from '../../config/apoyo'
 import styles from './DatosBancarios.module.css'
 
 /** Una fila de datos: texto plano o número con botón de copiar. */
@@ -13,7 +13,7 @@ interface Fila {
 }
 
 interface PropsDatosBancarios {
-  datos: DatosApoyo
+  datos: CuentaApoyo
 }
 
 /** Agrupa un número de 4 en 4 dígitos con espacios para leerlo con facilidad. */
