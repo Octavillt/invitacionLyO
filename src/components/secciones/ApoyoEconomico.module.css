@@ -1,4 +1,20 @@
-/* Apoyo económico: discreto. Título y texto más pequeños que en las demás secciones, sin tarjeta ni sombra. */
+/* Apoyo económico: tarjeta blanca y discreta, con título y texto más pequeños que en las demás secciones. */
+
+.tarjeta {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 1.75rem 1.25rem 1rem;
+  border: 1px solid var(--gris-claro);
+  border-radius: var(--radio);
+  background-color: #fff;
+  box-shadow: var(--sombra);
+}
+
+@media (min-width: 640px) {
+  .tarjeta {
+    padding-inline: 1.75rem;
+  }
+}
 
 .titulo {
   margin: 0 0 0.6rem;
@@ -7,14 +23,11 @@
 }
 
 .texto {
-  max-width: 26rem;
-  margin: 0 auto 1rem;
+  margin: 0 0 1rem;
   font-size: 0.9rem;
 }
 
 .datos {
-  max-width: 26rem;
-  margin-inline: auto;
   padding-top: 0.5rem;
   border-top: 1px solid var(--gris-claro);
   font-size: 0.92rem;
