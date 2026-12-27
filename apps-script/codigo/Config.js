@@ -54,5 +54,7 @@ var CLAVE_INTENTOS_PIN = 'panel_intentos_fallidos'
 
 var MAX_INTENTOS_AVISO = 5
 var MINUTOS_REINTENTO = 15
-var URL_CALLMEBOT = 'https://api.callmebot.com/whatsapp.php'
+/** WhatsApp por TextMeBot. Con una misma clave se espera un poco entre un mensaje y otro. */
+var URL_TEXTMEBOT = 'https://api.textmebot.com/send.php'
+var PAUSA_WHATSAPP_MS = 5000
 var REMITENTE = 'Invitación Leslie & Octavio'
