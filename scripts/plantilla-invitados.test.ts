@@ -42,7 +42,8 @@ const GRUPOS = [
   'Amigos de Leslie',
   'Amigos de Octavio',
   'Amigos en común',
-  'Trabajo',
+  'Trabajo Leslie',
+  'Trabajo Octavio',
   'Otro',
 ]
 

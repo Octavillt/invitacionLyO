@@ -16,7 +16,7 @@ La primera fila de las hojas "Invitados" y "Respuestas" viene fija, con filtros 
 2. **"Pases"**: cuántos lugares tiene esa invitación (de 1 a 20).
 3. **"Teléfono (WhatsApp)"**: 10 dígitos, sin espacios ni guiones (ej. 5512345678); lo usamos para enviarles la invitación por WhatsApp. La columna ya está en formato texto para que no pierda dígitos.
 4. **"Correo", "Grupo" y "Notas"** son opcionales; "Notas" es solo para ustedes.
-5. **"Invitación enviada"**: márquenla en "Sí" cuando ya hayan mandado esa invitación.
+5. **"Invitación enviada"**: se marca sola si la mandan desde el menú Invitación; si la mandan por su cuenta, márquenla en "Sí".
 6. Las columnas **H a P** (Código, Link personal, Enviar por WhatsApp, Estado, Asistentes…) y la hoja **"Respuestas"** las llena el sistema: no las modifiques.
 7. La hoja **"Resumen"** se calcula sola: totales de invitaciones y confirmaciones, más el desglose por grupo.
 
@@ -28,12 +28,12 @@ La primera fila de las hojas "Invitados" y "Respuestas" viene fija, con filtros 
 | B | Pases | Los novios | Lugares reservados para esa invitación (1 a 20, lista validada) |
 | C | Teléfono (WhatsApp) | Los novios | 10 dígitos sin espacios ni guiones; destino del envío por WhatsApp (formato texto) |
 | D | Correo | Los novios | Correo del invitado, opcional |
-| E | Grupo | Los novios | Lista: familia o amigos de cada uno, amigos en común, trabajo u otro; alimenta el desglose "Por grupo" del Resumen |
-| F | Invitación enviada | Los novios | "Sí" cuando ya se mandó la invitación; alimenta "Invitaciones enviadas" del Resumen |
+| E | Grupo | Los novios | Lista: familia, amigos o trabajo de cada uno, amigos en común u otro. Decide desde qué WhatsApp sale la invitación (los de Leslie, del suyo; los demás, del de Octavio) y alimenta el desglose "Por grupo" del Resumen |
+| F | Invitación enviada | Los novios o el sistema | "Sí" cuando ya se mandó la invitación; alimenta "Invitaciones enviadas" del Resumen |
 | G | Notas | Los novios | Apuntes privados de los novios; no se muestra a los invitados |
 | H | Código | El sistema | Identificador único de la invitación (formato texto) |
 | I | Link personal | El sistema | Enlace personal que abre la invitación con el saludo y los pases de esa familia |
-| J | Enviar por WhatsApp | El sistema | Marca si esa invitación está en cola (o ya va) por WhatsApp |
+| J | Enviar por WhatsApp | El sistema | Botón que abre WhatsApp con la invitación ya escrita, para mandarla a mano |
 | K | Estado | El sistema | Lista: Pendiente, Confirmado, No asiste |
 | L | Asistentes | El sistema | Cuántos lugares confirmó el invitado |
 | M | Nombres de asistentes | El sistema | Quiénes asistirán, según lo que respondió el invitado |

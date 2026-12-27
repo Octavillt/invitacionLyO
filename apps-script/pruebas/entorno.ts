@@ -51,6 +51,8 @@ export const ENCABEZADOS_RESPUESTAS = [
 
 export const ENCABEZADOS_AVISOS = ['Fecha', 'Canal', 'Destino', 'Asunto', 'Texto', 'Estado', 'Intentos', 'Último error']
 
+export const ENCABEZADOS_ENVIOS = ['Fecha', 'Tipo', 'Código', 'Invitación', 'Enviado desde', 'Estado', 'Error']
+
 /** Columnas de "Invitados" (1 = A). */
 export const COL = {
   nombre: 1,
@@ -175,6 +177,8 @@ export class HojaFalsa {
   readonly celdas: Celda[][] = []
   /** Fórmulas por celda, con clave "fila,columna" (1 = A). */
   readonly formulas = new Map<string, string>()
+  /** Listas desplegables puestas con setDataValidation. */
+  readonly listas: { fila: number; columna: number; numFilas: number; valores: string[]; permiteOtros: boolean }[] = []
 
   constructor(nombre: string, filas: Celda[][] = []) {
     this.nombre = nombre
@@ -198,6 +202,23 @@ export class HojaFalsa {
       if ((this.celdas[fila - 1] ?? []).some((valor) => valor !== '')) return fila
     }
     return 0
+  }
+
+  /** Una plantilla recién subida tiene 1000 filas. */
+  getMaxRows() {
+    return 1000
+  }
+
+  /** Inserta una fila vacía después de `fila` y recorre las de abajo (no reescribe las referencias de las fórmulas). */
+  insertRowAfter(fila: number) {
+    this.celdas.splice(fila, 0, [])
+    const recorridas = [...this.formulas].map(([clave, formula]): [string, string] => {
+      const [f, c] = clave.split(',').map(Number)
+      return [`${f > fila ? f + 1 : f},${c}`, formula]
+    })
+    this.formulas.clear()
+    for (const [clave, formula] of recorridas) this.formulas.set(clave, formula)
+    return this
   }
 
   getLastColumn() {
@@ -264,6 +285,11 @@ export class HojaFalsa {
   }
 }
 
+export interface ListaFalsa {
+  valores: string[]
+  permiteOtros: boolean
+}
+
 export class RangoFalso {
   private readonly hoja: HojaFalsa
   private readonly fila: number
@@ -309,6 +335,11 @@ export class RangoFalso {
     return this
   }
 
+  setDataValidation(regla: ListaFalsa) {
+    this.hoja.listas.push({ fila: this.fila, columna: this.columna, numFilas: this.numFilas, ...regla })
+    return this
+  }
+
   setFormula(formula: string) {
     if (!formula.startsWith('=')) throw new Error('setFormula: la fórmula debe empezar con =')
     return this.setValue(formula)
@@ -317,6 +348,12 @@ export class RangoFalso {
 
 export class LibroFalso {
   readonly hojas = new Map<string, HojaFalsa>()
+  /** Avisos pasajeros (toast) que se han mostrado. */
+  readonly avisosPasajeros: string[] = []
+
+  toast(mensaje: string) {
+    this.avisosPasajeros.push(mensaje)
+  }
 
   agregar(nombre: string, filas: Celda[][] = []) {
     const hoja = new HojaFalsa(nombre, filas)
@@ -361,6 +398,10 @@ export interface OpcionesEntorno {
   ahora?: string
   /** Filas de la hoja "Avisos" (sin encabezado). Sin esta opción la hoja no existe. */
   avisos?: Celda[][]
+  /** Filas de la hoja "Envíos" (sin encabezado). Sin esta opción la hoja no existe. */
+  envios?: Celda[][]
+  /** Contenido de la hoja "Resumen". */
+  resumen?: Celda[][]
 }
 
 type Funcion = (...args: unknown[]) => unknown
@@ -370,12 +411,39 @@ interface SalidaFalsa {
   getMimeType(): string
 }
 
+interface EstadoCandado {
+  disponible: boolean
+  retenido: boolean
+  adquisiciones: number
+}
+
+function candadoFalso(estado: EstadoCandado) {
+  return {
+    tryLock() {
+      if (!estado.disponible) return false
+      estado.retenido = true
+      estado.adquisiciones++
+      return true
+    },
+    waitLock() {
+      if (!estado.disponible) throw new Error('Lock timeout: another process was holding the lock for too long.')
+      estado.retenido = true
+      estado.adquisiciones++
+    },
+    releaseLock() {
+      estado.retenido = false
+    },
+    hasLock: () => estado.retenido,
+  }
+}
+
 export function crearEntorno(opciones: OpcionesEntorno = {}) {
   const libro = new LibroFalso()
   libro.agregar('Invitados', [ENCABEZADOS_INVITADOS, ...(opciones.invitados ?? INVITADOS_BASE).map(filaInvitado)])
   libro.agregar('Respuestas', [ENCABEZADOS_RESPUESTAS])
-  libro.agregar('Resumen', [['Invitaciones', '']])
+  libro.agregar('Resumen', opciones.resumen ?? [['Invitaciones', '']])
   if (opciones.avisos) libro.agregar('Avisos', [ENCABEZADOS_AVISOS, ...opciones.avisos])
+  if (opciones.envios) libro.agregar('Envíos', [ENCABEZADOS_ENVIOS, ...opciones.envios])
 
   const correos: CorreoEnviado[] = []
   const peticiones: PeticionHttp[] = []
@@ -385,6 +453,8 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
   const menus: { nombre: string; elementos: [string, string][] }[] = []
   const disparadores: { funcion: string; minutos: number }[] = []
   const candado = { disponible: true, retenido: false, adquisiciones: 0 }
+  /** Candado del documento: evita dos tandas de envío a la vez sin frenar las respuestas de los invitados. */
+  const candadoDocumento = { disponible: true, retenido: false, adquisiciones: 0 }
   const propiedades = new Map(Object.entries(opciones.propiedades ?? PROPIEDADES_COMPLETAS))
   /** CacheService falso: cada valor caduca según el reloj de las pruebas (control.ahora). */
   const cache = new Map<string, { valor: string; caduca: number }>()
@@ -397,7 +467,13 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     respuestaHttp: (() => ({ codigo: 200, texto: '{"status":"success"}' })) as (
       peticion: PeticionHttp,
     ) => RespuestaHttp | Error,
+    /** Botón que se elige en los diálogos de Sí/No. */
+    respuestaDialogo: 'YES' as 'YES' | 'NO' | 'CLOSE',
+    /** Se llama en cada pausa: sirve para adelantar el reloj o cambiar la hoja a media tanda. */
+    alPausar: (() => {}) as (milisegundos: number) => void,
   }
+  /** Preguntas de Sí/No que se han mostrado (las demás alertas van en `alertas`). */
+  const preguntas: string[] = []
 
   const ui = {
     createMenu(nombre: string) {
@@ -416,8 +492,15 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
       }
       return constructor
     },
+    ButtonSet: { OK: { botones: 'OK' }, OK_CANCEL: { botones: 'OK_CANCEL' }, YES_NO: { botones: 'YES_NO' } },
+    Button: { OK: 'OK', CANCEL: 'CANCEL', YES: 'YES', NO: 'NO', CLOSE: 'CLOSE' },
     alert(...args: unknown[]) {
-      alertas.push(args.filter((arg) => typeof arg === 'string').join('\n'))
+      const texto = args.filter((arg) => typeof arg === 'string').join('\n')
+      if (args.includes(ui.ButtonSet.YES_NO)) {
+        preguntas.push(texto)
+        return control.respuestaDialogo
+      }
+      alertas.push(texto)
       return 'OK'
     },
   }
@@ -427,6 +510,22 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
       getActiveSpreadsheet: () => libro,
       getUi: () => ui,
       flush: () => {},
+      newDataValidation() {
+        const regla: ListaFalsa = { valores: [], permiteOtros: true }
+        const constructor = {
+          requireValueInList(valores: string[]) {
+            regla.valores = [...valores]
+            return constructor
+          },
+          setAllowInvalid(permite: boolean) {
+            regla.permiteOtros = permite
+            return constructor
+          },
+          setHelpText: () => constructor,
+          build: () => regla,
+        }
+        return constructor
+      },
     },
     MailApp: {
       sendEmail(opcionesCorreo: unknown) {
@@ -469,23 +568,8 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
       },
     },
     LockService: {
-      getScriptLock: () => ({
-        tryLock() {
-          if (!candado.disponible) return false
-          candado.retenido = true
-          candado.adquisiciones++
-          return true
-        },
-        waitLock() {
-          if (!candado.disponible) throw new Error('Lock timeout: another process was holding the lock for too long.')
-          candado.retenido = true
-          candado.adquisiciones++
-        },
-        releaseLock() {
-          candado.retenido = false
-        },
-        hasLock: () => candado.retenido,
-      }),
+      getScriptLock: () => candadoFalso(candado),
+      getDocumentLock: () => candadoFalso(candadoDocumento),
     },
     CacheService: {
       getScriptCache: () => ({
@@ -513,6 +597,7 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
       sleep(milisegundos: number) {
         // Se anota cuántas peticiones iban, para saber entre cuáles se hizo la pausa.
         pausas.push({ milisegundos, trasPeticiones: peticiones.length })
+        control.alPausar(milisegundos)
       },
     },
     ContentService: {
@@ -589,9 +674,11 @@ export function crearEntorno(opciones: OpcionesEntorno = {}) {
     peticiones,
     pausas,
     alertas,
+    preguntas,
     menus,
     disparadores,
     candado,
+    candadoDocumento,
     control,
     propiedades,
     cache,

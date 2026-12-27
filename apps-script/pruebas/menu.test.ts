@@ -35,7 +35,7 @@ function textoDeWhatsApp(formula: string | undefined) {
 }
 
 describe('menú de la hoja', () => {
-  it('onOpen agrega el menú "Invitación" con sus tres acciones', () => {
+  it('onOpen agrega el menú "Invitación" con sus acciones', () => {
     const entorno = crearEntorno()
     entorno.llamar('onOpen')
     expect(entorno.menus).toEqual([
@@ -43,6 +43,8 @@ describe('menú de la hoja', () => {
         nombre: 'Invitación',
         elementos: [
           ['Generar códigos y links', 'generarCodigosYLinks'],
+          ['Enviar invitaciones', 'enviarInvitaciones'],
+          ['Enviar recordatorios', 'enviarRecordatorios'],
           ['Probar avisos', 'probarAvisos'],
           ['Activar reintento de avisos', 'activarReintentos'],
         ],
@@ -164,6 +166,64 @@ describe('generarCodigosYLinks', () => {
     for (const clave of hoja.formulas.keys()) {
       expect(Number(clave.split(',')[1])).toBe(COL.whatsapp)
     }
+  })
+})
+
+describe('grupos de invitados', () => {
+  const GRUPOS = [
+    'Familia de Leslie',
+    'Familia de Octavio',
+    'Amigos de Leslie',
+    'Amigos de Octavio',
+    'Amigos en común',
+    'Trabajo Leslie',
+    'Trabajo Octavio',
+    'Otro',
+  ]
+  /** Final de la hoja "Resumen" de una plantilla anterior: un solo grupo "Trabajo". */
+  const RESUMEN_ANTERIOR = [
+    ['Grupo', 'Invitaciones', 'Lugares', 'Personas confirmadas'],
+    ['Amigos en común', 1, 2, 0],
+    ['Trabajo', 3, 6, 2],
+    ['Otro', 0, 0, 0],
+  ]
+
+  it('"Generar códigos y links" pone la lista de grupos nueva en toda la columna', () => {
+    const { hoja } = generar()
+    expect(hoja.listas).toEqual([{ fila: 2, columna: COL.grupo, numFilas: 999, valores: GRUPOS, permiteOtros: false }])
+  })
+
+  it('en "Resumen" cambia "Trabajo" por "Trabajo Leslie" y "Trabajo Octavio", con sus fórmulas', () => {
+    const entorno = crearEntorno({ resumen: RESUMEN_ANTERIOR })
+    entorno.llamar('generarCodigosYLinks')
+    const resumen = entorno.hoja('Resumen')
+    expect([1, 2, 3, 4, 5].map((fila) => resumen.leer(fila, 1))).toEqual([
+      'Grupo',
+      'Amigos en común',
+      'Trabajo Leslie',
+      'Trabajo Octavio',
+      'Otro',
+    ])
+    for (const fila of [3, 4]) {
+      expect(resumen.formula(fila, 2)).toBe(`=COUNTIF(Invitados!E2:E1000,A${fila})`)
+      expect(resumen.formula(fila, 3)).toBe(`=SUMIF(Invitados!E2:E1000,A${fila},Invitados!B2:B1000)`)
+      expect(resumen.formula(fila, 4)).toBe(
+        `=SUMIFS(Invitados!L2:L1000,Invitados!E2:E1000,A${fila},Invitados!K2:K1000,"Confirmado")`,
+      )
+    }
+
+    // Volver a correrlo no agrega más filas.
+    entorno.llamar('generarCodigosYLinks')
+    expect(resumen.getLastRow()).toBe(5)
+  })
+
+  it('avisa qué invitaciones siguen en el grupo anterior "Trabajo" y no las cambia', () => {
+    const entorno = crearEntorno({ invitados: [FAMILIA, { nombre: 'Equipo', pases: 2, grupo: 'Trabajo' }] })
+    entorno.llamar('generarCodigosYLinks')
+    expect(entorno.alertas[0]).toContain('Fila 3: cambia el grupo "Trabajo" por "Trabajo Leslie" o "Trabajo Octavio"')
+    expect(entorno.hoja('Invitados').leer(3, COL.grupo)).toBe('Trabajo')
+    // Aun así recibe su código.
+    expect(entorno.hoja('Invitados').leer(3, COL.codigo)).toMatch(ALFABETO)
   })
 })
 

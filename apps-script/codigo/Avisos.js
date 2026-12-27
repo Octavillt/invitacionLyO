@@ -66,9 +66,7 @@ function errorDeTextMeBot(codigo, contenido) {
  * Va por POST para que la clave no aparezca en la dirección (ni en los errores de conexión)
  * y para que quepan los mensajes largos.
  */
-function enviarWhatsApp(destino, texto) {
-  if (clavesUsadas[destino.apikey]) Utilities.sleep(PAUSA_WHATSAPP_MS)
-  clavesUsadas[destino.apikey] = true
+function mandarPorTextMeBot(destino, texto) {
   try {
     const respuesta = UrlFetchApp.fetch(URL_TEXTMEBOT, {
       method: 'post',
@@ -79,6 +77,13 @@ function enviarWhatsApp(destino, texto) {
   } catch (error) {
     return mensajeDeError(error)
   }
+}
+
+/** Aviso por WhatsApp a un novio: si su clave ya se usó en esta ejecución, espera un poco antes. */
+function enviarWhatsApp(destino, texto) {
+  if (clavesUsadas[destino.apikey]) Utilities.sleep(PAUSA_WHATSAPP_MS)
+  clavesUsadas[destino.apikey] = true
+  return mandarPorTextMeBot(destino, texto)
 }
 
 /**
@@ -114,19 +119,9 @@ function intentarAviso(aviso, config) {
   return aviso
 }
 
-function hojaAvisos() {
-  const libro = SpreadsheetApp.getActiveSpreadsheet()
-  let hoja = libro.getSheetByName(HOJA_AVISOS)
-  if (!hoja) {
-    hoja = libro.insertSheet(HOJA_AVISOS)
-    hoja.appendRow(ENCABEZADOS_AVISOS)
-  }
-  return hoja
-}
-
 /** Anota un aviso en "Avisos". Nunca escribe la apikey. */
 function registrarAviso(aviso) {
-  hojaAvisos().appendRow([
+  hojaDeRegistro(HOJA_AVISOS, ENCABEZADOS_AVISOS).appendRow([
     ahora(),
     aviso.canal,
     comoTexto(aviso.destino),
