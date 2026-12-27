@@ -1,61 +1,39 @@
-/* Apoyo económico: tarjeta blanca y discreta, con título y texto más pequeños que en las demás secciones. */
+/* Apoyo económico: tarjeta con el mismo estilo que las de Ceremonia y Recepción (Detalles.module.css). */
 
 .tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
   max-width: 28rem;
   margin-inline: auto;
-  padding: 1.75rem 1.25rem 1rem;
+  padding: 2.25rem 1.5rem;
   border: 1px solid var(--gris-claro);
   border-radius: var(--radio);
-  background-color: #fff;
+  background-color: var(--marfil);
   box-shadow: var(--sombra);
 }
 
-@media (min-width: 640px) {
-  .tarjeta {
-    padding-inline: 1.75rem;
-  }
+/* El ícono es decorativo; el champán solo se usa como adorno, nunca como texto. */
+.icono {
+  color: var(--champana);
 }
 
 .titulo {
-  margin: 0 0 0.6rem;
-  font-size: clamp(1.45rem, 4vw, 1.75rem);
-  letter-spacing: 0.02em;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
 .texto {
-  margin: 0 0 0.5rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 }
 
-/* Botón con aspecto de enlace: discreto, pero de 44 px de alto para tocarlo fácil. */
+/* La clase global boton-secundario aporta el estilo de Waze; aquí se alinea la flecha. */
 .boton {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.5rem 0.9rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-family: var(--fuente-texto);
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--azul-profundo);
-  text-decoration: underline;
-  text-decoration-color: var(--champana);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-
-.boton:hover {
-  text-decoration-color: currentColor;
-}
-
-.boton:focus-visible {
-  outline: 2px solid var(--azul-profundo);
-  outline-offset: 2px;
-  border-radius: 6px;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
 }
 
 .flecha {
@@ -68,7 +46,8 @@
 
 /* Sin display para que el atributo hidden siga ocultando los datos al cerrar. */
 .datos {
-  margin-top: 0.5rem;
+  width: 100%;
+  margin-top: 1rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--gris-claro);
   font-size: 0.92rem;
@@ -87,6 +66,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .boton,
   .flecha {
     transition: none;
   }

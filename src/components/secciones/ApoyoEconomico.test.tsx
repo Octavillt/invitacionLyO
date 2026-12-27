@@ -19,6 +19,9 @@ describe('ApoyoEconomico', () => {
     expect(container.querySelector('section#apoyo-economico')).toHaveAttribute('aria-labelledby', 'apoyo-economico-titulo')
     const titulo = screen.getByRole('heading', { level: 2, name: evento.regalos.tituloApoyo })
     expect(titulo).toHaveAttribute('id', 'apoyo-economico-titulo')
+    // Como las tarjetas de Ceremonia y Recepción: el ícono decorativo va justo antes del título.
+    expect(titulo.previousElementSibling?.tagName.toLowerCase()).toBe('svg')
+    expect(titulo.previousElementSibling).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('el texto está siempre a la vista y los datos bancarios empiezan ocultos detrás de un botón', () => {
