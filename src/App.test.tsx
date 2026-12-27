@@ -167,13 +167,13 @@ describe('App', () => {
     expect(container).not.toHaveTextContent('Amazon')
   })
 
-  it('sin variables de datos bancarios, Regalos solo muestra su texto y la lluvia de sobres', () => {
+  it('sin variables de datos bancarios no hay apoyo económico, y Regalos muestra la lluvia de sobres', () => {
     const { container } = render(<App />)
     const regalos = container.querySelector('section#regalos') as HTMLElement
     expect(regalos).not.toBeNull()
     expect(regalos).toHaveTextContent(evento.regalos.textoSobres)
-    expect(screen.queryByRole('button', { name: evento.regalos.botonApoyo })).not.toBeInTheDocument()
-    expect(regalos).not.toHaveTextContent(evento.regalos.textoApoyo)
+    expect(container.querySelector('section#apoyo-economico')).toBeNull()
+    expect(container).not.toHaveTextContent(evento.regalos.textoApoyo)
   })
 
   it('sin contactos de WhatsApp no muestra enlaces a wa.me', () => {
