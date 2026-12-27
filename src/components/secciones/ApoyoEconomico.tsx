@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { apoyoEconomico, type ApoyoEconomico as DatosApoyo } from '../../config/apoyo'
 import { evento } from '../../config/evento'
 import { Seccion } from '../Seccion'
@@ -9,8 +10,9 @@ interface PropsApoyoEconomico {
   datos?: DatosApoyo | null
 }
 
-/** Apoyo económico en una tarjeta discreta, siempre a la vista: texto breve y datos bancarios. Sin datos no se muestra. */
+/** Apoyo económico en una tarjeta discreta: texto siempre a la vista y datos bancarios desplegables. Sin datos no se muestra. */
 export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) {
+  const [abierto, setAbierto] = useState(false)
   if (datos === null) return null
   const { regalos } = evento
 
@@ -21,8 +23,20 @@ export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) 
           {regalos.tituloApoyo}
         </h2>
         <p className={styles.texto}>{regalos.textoApoyo}</p>
-        <div className={styles.datos}>
-          <DatosBancarios datos={datos} />
+        <button
+          type="button"
+          className={styles.boton}
+          aria-expanded={abierto}
+          aria-controls="apoyo-economico-datos"
+          onClick={() => setAbierto((valor) => !valor)}
+        >
+          {regalos.botonDatos}
+          <svg className={styles.flecha} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <div id="apoyo-economico-datos" className={styles.datos} hidden={!abierto}>
+          {abierto && <DatosBancarios datos={datos} />}
         </div>
       </div>
     </Seccion>
