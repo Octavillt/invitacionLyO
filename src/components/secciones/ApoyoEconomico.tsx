@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { apoyoEconomico, type ApoyoEconomico as DatosApoyo } from '../../config/apoyo'
+import { cuentasApoyo, type CuentaApoyo } from '../../config/apoyo'
 import { evento } from '../../config/evento'
 import { Icono } from '../decoracion/Icono'
 import { Seccion } from '../Seccion'
@@ -7,14 +7,14 @@ import styles from './ApoyoEconomico.module.css'
 import { DatosBancarios } from './DatosBancarios'
 
 interface PropsApoyoEconomico {
-  /** Datos bancarios; por omisión, los de las variables VITE_APOYO_* (null si no hay). */
-  datos?: DatosApoyo | null
+  /** Por omisión, las cuentas configuradas al compilar. */
+  cuentas?: readonly CuentaApoyo[]
 }
 
 /** Tarjeta con el mismo estilo que las de Ceremonia y Recepción. Solo se muestra si hay datos bancarios. */
-export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) {
+export function ApoyoEconomico({ cuentas = cuentasApoyo }: PropsApoyoEconomico) {
   const [abierto, setAbierto] = useState(false)
-  if (datos === null) return null
+  if (cuentas.length === 0) return null
   const { regalos } = evento
 
   return (
@@ -24,7 +24,7 @@ export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) 
         <h2 id="apoyo-economico-titulo" className={styles.titulo}>
           {regalos.tituloApoyo}
         </h2>
-        <p className={styles.texto}>{regalos.textoApoyo}</p>
+        <p className={styles.texto}>{cuentas.length > 1 ? regalos.textoApoyoVarias : regalos.textoApoyo}</p>
         <button
           type="button"
           className={`boton-secundario ${styles.boton}`}
@@ -38,7 +38,16 @@ export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) 
           </svg>
         </button>
         <div id="apoyo-economico-datos" className={styles.datos} hidden={!abierto}>
-          {abierto && <DatosBancarios datos={datos} />}
+          {abierto && cuentas.map((cuenta, indice) => (
+            <div
+              key={`${cuenta.banco}-${cuenta.titular}-${indice}`}
+              className={styles.cuenta}
+              role="group"
+              aria-label={`${cuenta.banco}, ${cuenta.titular}`}
+            >
+              <DatosBancarios datos={cuenta} />
+            </div>
+          ))}
         </div>
       </div>
     </Seccion>
