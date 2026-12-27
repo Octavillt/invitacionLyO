@@ -121,8 +121,8 @@ export const evento = {
   frase: 'El amor no consiste en mirarse el uno al otro, sino en mirar juntos en la misma dirección.',
   autorFrase: 'Antoine de Saint-Exupéry',
   historia: [
-    'Aquí irá un párrafo breve sobre cómo se conocieron.',
-    'Y aquí, otro sobre el camino que los trajo hasta este día.',
+    'Nos conocimos en la universidad, estudiando la misma carrera: Ingeniería en Sistemas Computacionales. Octavio le pedía un beso a Leslie, “como de broma”.',
+    'Un día, caminando por Reforma en época de Día de Muertos, la broma dejó de ser broma. No fue algo formal, pero ahí empezó todo. Y hoy, aquí estamos: ¡nos casamos!',
   ],
   saludoGeneral: 'Con mucha alegría queremos compartir contigo uno de los días más importantes de nuestra vida.',
   ceremonia: {
