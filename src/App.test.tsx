@@ -63,7 +63,8 @@ describe('App', () => {
     expect(evento.historia).toHaveLength(2)
     for (const parrafo of evento.historia) expect(seccion).toHaveTextContent(parrafo)
     expect(seccion).toHaveTextContent('Ingeniería en Sistemas Computacionales')
-    expect(seccion).toHaveTextContent('Reforma en época de Día de Muertos')
+    expect(seccion).toHaveTextContent('en época de Día de Muertos, durante una caminata por Reforma')
+    expect(seccion).not.toHaveTextContent(/beso|broma/i)
     expect(container).not.toHaveTextContent(/aquí irá|y aquí, otro/i)
   })
 
