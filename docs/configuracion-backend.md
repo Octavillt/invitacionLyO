@@ -13,15 +13,21 @@ Suban `docs/plantilla-invitados.xlsx` a Google Drive **dos veces** y conviértan
 
 Las pruebas nunca tocan la lista real: si algo se rompe mientras están aprendiendo, solo se afecta la hoja de prueba.
 
-## 2. Activar CallMeBot (cada novio, una vez)
+## 2. Conectar TextMeBot (una vez)
 
-Para que les lleguen los WhatsApp:
+Los WhatsApp salen por [TextMeBot](https://textmebot.com/), un servicio de pago que envía los mensajes desde el WhatsApp que ustedes conecten:
 
-1. Entren a <https://www.callmebot.com/blog/free-api-whatsapp-messages/> y busquen el número de teléfono de CallMeBot que indica la página.
-2. Guárdenlo en sus contactos y envíenle por WhatsApp el mensaje `I allow callmebot to send me messages` (tal cual, en inglés).
-3. CallMeBot les responde con su **apikey**, un número personal. No la compartan ni la pongan en el repo: cada uno guarda la suya en el paso 4.
+1. Al contratarlo llega un correo con la **apikey** y un enlace para conectar el número. Ábranlo y vinculen el WhatsApp; queda en **WhatsApp → Ajustes → Dispositivos vinculados**.
+2. No compartan la apikey ni la pongan en el repo: se guarda en el paso 4.
 
-CallMeBot es un servicio gratuito y no oficial; si un día falla, el correo llega de todos modos y el WhatsApp queda pendiente para reintentarse.
+Según el plan:
+
+- **Varios destinatarios:** una sola apikey sirve para los dos teléfonos; se repite en cada uno.
+- **1 destinatario:** solo envía al propio número conectado. Para avisarles a los dos, cada uno necesita su propia apikey.
+
+El aviso al mismo número que está conectado llega al chat con ustedes mismos, y puede que el teléfono no suene.
+
+TextMeBot no es un servicio oficial de WhatsApp. Si un día falla o se desvincula el dispositivo, el correo llega de todos modos y el WhatsApp queda pendiente para reintentarse.
 
 ## 3. Subir el código a cada hoja
 
@@ -48,11 +54,11 @@ En el editor: **Configuración del proyecto ⚙️ → Propiedades del script**.
 | Propiedad | Ejemplo | Para qué |
 | --- | --- | --- |
 | `CORREOS_NOVIOS` | `leslie@ejemplo.com, octavio@ejemplo.com` | Los correos de los dos, separados por comas |
-| `WHATSAPP_NOVIOS` | `+5215512345678:1234567, +5215587654321:7654321` | Teléfono con `+52`, luego `:` y la apikey de CallMeBot de esa persona |
+| `WHATSAPP_NOVIOS` | `+5215512345678:apikey, +5215587654321:apikey` | Teléfono con `+52`, luego `:` y la apikey de TextMeBot (paso 2). Los teléfonos se separan con una coma |
 | `URL_SITIO` | Real: `https://invitacionlyo.online/` · Prueba: `https://octavillt.github.io/invitacionLyO/` | La dirección de los links personales |
 | `PIN_PANEL` | `482916` (uno inventado, que no sea una fecha) | El PIN del panel privado; mínimo 6 caracteres (se recomiendan de 6 a 8 dígitos) |
 
-Si CallMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
+Si TextMeBot no entrega con `+521…`, prueben `+52…` sin el 1.
 
 ## 5. Autorizar y probar
 

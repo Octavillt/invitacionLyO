@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { COL, crearEntorno, DIRECTORIO_CODIGO, FAMILIA, PROPIEDADES_COMPLETAS, type FilaInvitado } from './entorno'
+import { COL, crearEntorno, datosDe, DIRECTORIO_CODIGO, FAMILIA, PROPIEDADES_COMPLETAS, type FilaInvitado } from './entorno'
 
 const ALFABETO = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/
 const HIPERVINCULO = /^=HYPERLINK\("https:\/\/wa\.me\/(\d+)\?text=([^"]*)", "Enviar invitación"\)$/
@@ -200,13 +200,13 @@ describe('probarAvisos', () => {
 
   it('dice qué falló', () => {
     const entorno = crearEntorno()
-    entorno.control.respuestaHttp = (url) =>
-      url.includes('9081726')
-        ? { codigo: 200, texto: 'APIKey is invalid. You need to get a new one.' }
-        : { codigo: 200, texto: 'Message queued.' }
+    entorno.control.respuestaHttp = (peticion) =>
+      datosDe(peticion).apikey === '9081726'
+        ? { codigo: 201, texto: '{"status":"error","comment":"Invalid APIkey"}' }
+        : { codigo: 200, texto: '{"status":"success"}' }
     entorno.llamar('probarAvisos')
     expect(entorno.alertas[0]).toContain('WhatsApp a +5215511111111: falló')
-    expect(entorno.alertas[0]).toContain('APIKey is invalid')
+    expect(entorno.alertas[0]).toContain('TextMeBot: Invalid APIkey')
     expect(entorno.alertas[0]).toContain('WhatsApp a +5215522222222: enviado')
   })
 
