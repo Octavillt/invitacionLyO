@@ -21,8 +21,8 @@ export function NuestraHistoria() {
             <img
               src={src}
               alt={evento.textosFotos.historia[indice]}
-              width={900}
-              height={1200}
+              width={1200}
+              height={1600}
               loading="lazy"
             />
           </figure>

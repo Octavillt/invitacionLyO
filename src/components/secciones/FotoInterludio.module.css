@@ -6,7 +6,7 @@
   background: linear-gradient(to bottom, var(--marfil), var(--gris-fondo));
 }
 
-/* La foto original mide 640 px de ancho: no se muestra a más de 560 px. */
+/* Por diseño, el marco mide como máximo 560 px de ancho. */
 .marco {
   width: min(560px, 100%);
   margin: 0;

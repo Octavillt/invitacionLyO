@@ -14,8 +14,8 @@ export function FotoInterludio() {
         <img
           src={evento.fotos.interludio}
           alt={evento.textosFotos.interludio}
-          width={639}
-          height={426}
+          width={1200}
+          height={800}
           loading="lazy"
           decoding="async"
         />
