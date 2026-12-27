@@ -385,7 +385,7 @@ test.describe('invitación', () => {
     const titulo = seccion.getByRole('heading', { level: 2, name: 'Apoyo económico' })
     await expect(titulo).toBeVisible()
     expect(await titulo.evaluate(tamaño)).toBeLessThan(await page.locator('section#vestimenta h2').evaluate(tamaño))
-    // Todo va dentro de una tarjeta blanca como la de vestimenta, sin salirse de la pantalla.
+    // Todo va dentro de una tarjeta con el mismo estilo que la de Recepción, sin salirse de la pantalla.
     const tarjeta = titulo.locator('..')
     await boton.click()
     await expect(boton).toHaveAttribute('aria-expanded', 'true')
@@ -393,9 +393,25 @@ test.describe('invitación', () => {
     await expect(tarjeta.getByText('Titular de Ejemplo')).toBeVisible()
     await expect(tarjeta.getByText(/Si no puedes acompañarnos/)).toBeVisible()
     await expect(tarjeta.getByText('0021 8000 0000 0000 00')).toBeVisible()
-    await expect(tarjeta).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-    await expect(tarjeta).not.toHaveCSS('box-shadow', 'none')
-    await expect(tarjeta).not.toHaveCSS('border-radius', '0px')
+    const estilos = (el: Element) => {
+      const leer = (nodo: Element | null, propiedades: string[]) =>
+        propiedades.map((p) => (nodo ? getComputedStyle(nodo).getPropertyValue(p) : 'falta'))
+      return {
+        fondo: leer(el.closest('section'), ['background-color']),
+        tarjeta: leer(el, ['background-color', 'border', 'border-radius', 'box-shadow', 'padding']),
+        icono: leer(el.querySelector(':scope > svg'), ['color', 'width', 'height']),
+        titulo: leer(el.querySelector('h2, h3'), ['font-family', 'font-size', 'font-weight', 'color']),
+      }
+    }
+    const recepcion = page.locator('section#detalles article').last()
+    expect(await tarjeta.evaluate(estilos)).toEqual(await recepcion.evaluate(estilos))
+    // El botón que despliega los datos es como el de Waze.
+    const estiloBoton = (el: Element) => {
+      const { borderRadius, borderTopWidth, borderTopColor, fontSize, color } = getComputedStyle(el)
+      return { borderRadius, borderTopWidth, borderTopColor, fontSize, color }
+    }
+    await page.mouse.move(0, 0)
+    expect(await boton.evaluate(estiloBoton)).toEqual(await recepcion.getByRole('link', { name: 'Waze' }).evaluate(estiloBoton))
     const cajaTarjeta = await tarjeta.boundingBox()
     if (!cajaTarjeta) throw new Error('falta la tarjeta')
     expect(cajaTarjeta.x).toBeGreaterThanOrEqual(12)
