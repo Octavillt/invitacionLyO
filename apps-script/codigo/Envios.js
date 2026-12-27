@@ -30,9 +30,9 @@ function enviarRecordatorios() {
   })
 }
 
-/** Si la columna "Invitación enviada" está en "Sí". */
+/** Si la columna "Invitación enviada" está en "Sí" (o "si"/"sí"/"SI"/"SÍ", escrito a mano). */
 function yaEnviada(invitado) {
-  return invitado.enviada === 'Sí'
+  return /^s[ií]$/i.test(invitado.enviada)
 }
 
 /** Mensaje para quien no ha respondido. Igual que mensajeRecordatorio de src/panel/resumen.ts. */
