@@ -118,6 +118,14 @@ describe('enviarInvitaciones', () => {
     expect(telefonos(entorno)).toEqual(['+5215500000004'])
   })
 
+  it.each(['Sí', 'sí', 'si', 'SI', 'SÍ'])('"%s" en "Invitación enviada" cuenta como enviada, igual que en el panel', (enviada) => {
+    const entorno = crear([invitacion(0, { enviada })])
+    entorno.llamar('enviarInvitaciones')
+    expect(entorno.peticiones).toHaveLength(0)
+    entorno.llamar('enviarRecordatorios')
+    expect(entorno.peticiones).toHaveLength(1)
+  })
+
   it('antes de enviar enseña a quiénes les llega y desde qué número', () => {
     const entorno = crear([invitacion(0), invitacion(1, { grupo: 'Trabajo Leslie' }), invitacion(2)])
     entorno.llamar('enviarInvitaciones')
