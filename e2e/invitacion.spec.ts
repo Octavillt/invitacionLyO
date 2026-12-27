@@ -70,6 +70,50 @@ async function recorrer(page: Page) {
   })
 }
 
+/**
+ * Cuánto se amplía cada foto respecto a sus píxeles reales en la pantalla actual.
+ * Más de 1 significa que el navegador inventa píxeles y la foto se ve borrosa o pixeleada.
+ */
+async function medirAmpliacion(page: Page) {
+  await page.goto('/')
+  await recorrer(page)
+  const cargadas = () =>
+    page.evaluate(() => [...document.querySelectorAll('img')].every((img) => img.complete && img.naturalWidth > 0))
+  await expect.poll(cargadas).toBe(true)
+  return page.evaluate(() =>
+    [...document.querySelectorAll('img')].map((img) => ({
+      foto: new URL(img.currentSrc).pathname.split('/').pop() ?? '',
+      ampliacion: Math.max(img.offsetWidth / img.naturalWidth, img.offsetHeight / img.naturalHeight) * window.devicePixelRatio,
+    })),
+  )
+}
+
+/** Pantallas de alta densidad donde las fotos se veían pixeleadas. `portada` es el máximo aceptado para esa foto. */
+const PANTALLAS_NITIDAS = [
+  { nombre: 'iPhone', ancho: 390, alto: 844, densidad: 3, foto: 'portada-movil.webp', portada: 1.05 },
+  { nombre: 'iPhone Pro Max', ancho: 430, alto: 932, densidad: 3, foto: 'portada-movil.webp', portada: 1.15 },
+  { nombre: 'Android', ancho: 412, alto: 915, densidad: 2.625, foto: 'portada-movil.webp', portada: 1.05 },
+  { nombre: 'iPad vertical', ancho: 820, alto: 1180, densidad: 2, foto: 'portada-movil.webp', portada: 1.05 },
+  // El original mide 2494 px de ancho: en pantallas retina grandes no hay más píxeles que mostrar.
+  { nombre: 'Mac retina', ancho: 1440, alto: 900, densidad: 2, foto: 'portada-escritorio.webp', portada: 1.4 },
+]
+
+test.describe('nitidez de las fotos', () => {
+  for (const { nombre, ancho, alto, densidad, foto, portada } of PANTALLAS_NITIDAS) {
+    test(`${nombre}: ninguna foto se amplía más de lo aceptable`, async ({ browser, isMobile }) => {
+      test.skip(isMobile, 'cada pantalla se define aquí; basta correrla en un proyecto')
+      const contexto = await browser.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: densidad })
+      const page = await contexto.newPage()
+      const [principal, ...resto] = await medirAmpliacion(page)
+      expect(principal.foto).toBe(foto)
+      expect(principal.ampliacion, principal.foto).toBeLessThanOrEqual(portada)
+      expect(resto).toHaveLength(7)
+      for (const { foto: archivo, ampliacion } of resto) expect(ampliacion, archivo).toBeLessThanOrEqual(1)
+      await contexto.close()
+    })
+  }
+})
+
 test.describe('invitación', () => {
   test('carga sin errores de consola ni recursos rotos', async ({ page }) => {
     const errores: string[] = []
@@ -161,7 +205,7 @@ test.describe('invitación', () => {
     const abajo = fondos.banda.indexOf(fondos.vestimenta)
     expect(arriba, fondos.banda).toBeGreaterThanOrEqual(0)
     expect(abajo, fondos.banda).toBeGreaterThan(arriba)
-    // La foto original es chica (640 px): se muestra a 560 px de ancho como máximo y sin deformarse.
+    // Tamaño moderado: 560 px de ancho como máximo y sin deformarse.
     const medida = await foto.evaluate((el: HTMLImageElement) => ({ w: el.offsetWidth, h: el.offsetHeight }))
     expect(medida.w).toBeLessThanOrEqual(560)
     expect(Math.abs(medida.w / medida.h - 1.5)).toBeLessThan(0.02)

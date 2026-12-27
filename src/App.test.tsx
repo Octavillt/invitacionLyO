@@ -81,12 +81,32 @@ describe('App', () => {
     expect(imagenes.map((img) => img.getAttribute('src'))).toEqual(evento.fotos.galeria)
     // Orden: horizontal, vertical, vertical, horizontal.
     expect(imagenes.map((img) => [img.getAttribute('width'), img.getAttribute('height')])).toEqual([
-      ['1200', '800'],
-      ['800', '1200'],
-      ['800', '1200'],
-      ['1200', '800'],
+      ['1500', '1000'],
+      ['1000', '1500'],
+      ['1000', '1500'],
+      ['1500', '1000'],
     ])
     for (const img of imagenes) expect(img).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('la portada y "Nuestra historia" declaran las medidas reales de sus fotos', () => {
+    const { container } = render(<App />)
+    const medidas = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((img) => [img.getAttribute('width'), img.getAttribute('height')])
+    expect(medidas('header img')).toEqual([['1662', '2493']])
+    expect(medidas('section#nuestra-historia img')).toEqual([
+      ['1200', '1600'],
+      ['1200', '1600'],
+    ])
+  })
+
+  it('la foto horizontal de la portada es solo para pantallas anchas y horizontales', () => {
+    const { container } = render(<App />)
+    const fuentes = [...container.querySelectorAll('header picture source')]
+    expect(fuentes).toHaveLength(1)
+    expect(fuentes[0]).toHaveAttribute('srcset', evento.fotos.portadaEscritorio)
+    expect(fuentes[0]).toHaveAttribute('media', '(min-width: 768px) and (orientation: landscape)')
+    expect(container.querySelector('header img')).toHaveAttribute('src', evento.fotos.portadaMovil)
   })
 
   it('entre "Itinerario" y "Código de vestimenta" va una foto de los novios', () => {
@@ -94,8 +114,8 @@ describe('App', () => {
     expect(evento.textosFotos.interludio).toBe('Leslie y Octavio apoyados en un muro, frente a un edificio antiguo con cúpulas y campanario')
     const img = screen.getByAltText(evento.textosFotos.interludio)
     expect(img).toHaveAttribute('src', evento.fotos.interludio)
-    expect(img).toHaveAttribute('width', '639')
-    expect(img).toHaveAttribute('height', '426')
+    expect(img).toHaveAttribute('width', '1200')
+    expect(img).toHaveAttribute('height', '800')
     expect(img).toHaveAttribute('loading', 'lazy')
     const itinerario = container.querySelector('section#itinerario') as Element
     const vestimenta = container.querySelector('section#vestimenta') as Element
