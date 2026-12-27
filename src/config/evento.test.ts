@@ -51,7 +51,7 @@ describe('src/config/evento.ts', () => {
     expect('botonApoyo' in evento.regalos).toBe(false)
     // El apoyo económico es sobre todo para quien no podrá asistir.
     expect(evento.regalos.textoApoyo).toContain('Si no puedes acompañarnos')
-    expect('botonDatos' in evento.regalos).toBe(false)
+    expect(evento.regalos.botonDatos).toBe('Datos bancarios')
     expect('textoTransferencia' in evento.regalos).toBe(false)
     expect(JSON.stringify(evento)).not.toMatch(/\d{16,18}/)
   })

@@ -359,7 +359,7 @@ test.describe('invitación', () => {
     await expect(seccion.getByRole('button')).toHaveCount(0)
   })
 
-  test('apoyo económico: visible entre vestimenta y galería, discreto, y se copia', async ({ page, context }) => {
+  test('apoyo económico: tarjeta entre vestimenta y galería, con los datos bancarios desplegables', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
@@ -372,12 +372,13 @@ test.describe('invitación', () => {
     if (!vestimenta || !caja || !galeria) throw new Error('faltan cajas')
     expect(Math.abs(caja.y - (vestimenta.y + vestimenta.height))).toBeLessThanOrEqual(1)
     expect(Math.abs(galeria.y - (caja.y + caja.height))).toBeLessThanOrEqual(1)
-    // A la vista sin tocar nada.
+    // El texto está a la vista; los datos bancarios empiezan ocultos detrás de un botón fácil de tocar.
     await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
-    await expect(seccion.getByText('Banco de Ejemplo')).toBeVisible()
-    await expect(seccion.getByText('Titular de Ejemplo')).toBeVisible()
-    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeVisible()
-    await expect(seccion.locator('[aria-expanded]')).toHaveCount(0)
+    const boton = seccion.getByRole('button', { name: 'Datos bancarios' })
+    await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(seccion.getByText('Banco de Ejemplo')).toBeHidden()
+    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
+    expect((await boton.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     // Discreto: cabe en una pantalla y su título es más chico que el de las demás secciones.
     expect(caja.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0)
     const tamaño = (el: Element) => parseFloat(getComputedStyle(el).fontSize)
@@ -386,6 +387,10 @@ test.describe('invitación', () => {
     expect(await titulo.evaluate(tamaño)).toBeLessThan(await page.locator('section#vestimenta h2').evaluate(tamaño))
     // Todo va dentro de una tarjeta blanca como la de vestimenta, sin salirse de la pantalla.
     const tarjeta = titulo.locator('..')
+    await boton.click()
+    await expect(boton).toHaveAttribute('aria-expanded', 'true')
+    await expect(tarjeta.getByText('Banco de Ejemplo')).toBeVisible()
+    await expect(tarjeta.getByText('Titular de Ejemplo')).toBeVisible()
     await expect(tarjeta.getByText(/Si no puedes acompañarnos/)).toBeVisible()
     await expect(tarjeta.getByText('0021 8000 0000 0000 00')).toBeVisible()
     await expect(tarjeta).toHaveCSS('background-color', 'rgb(255, 255, 255)')
@@ -399,6 +404,11 @@ test.describe('invitación', () => {
     await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
     await expect(seccion.getByRole('status')).toHaveText(/CLABE copiada/)
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('002180000000000000')
+    // Al tocar otra vez se ocultan los datos, no el texto.
+    await boton.click()
+    await expect(boton).toHaveAttribute('aria-expanded', 'false')
+    await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
+    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
   })
 
   test('vestimenta: "colores que sí" con nombre, y los muñecos cambian de color', async ({ page }) => {
