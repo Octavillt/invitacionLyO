@@ -1,12 +1,11 @@
 /**
  * Datos bancarios de la sección Apoyo económico.
- * El repo es público: ningún número de cuenta, CLABE o tarjeta se escribe en el
- * código. Se leen de variables de entorno (VITE_APOYO_*) que los novios
- * configuran en el hosting al compilar. Ver docs/apoyo-economico.md.
+ * El repo es público: las cuentas se configuran en el hosting al compilar
+ * con VITE_APOYO_* y VITE_APOYO_2_*. Ver docs/apoyo-economico.md.
  */
 
-/** Datos bancarios válidos para la sección Apoyo económico. */
-export interface ApoyoEconomico {
+/** Cuenta con banco, titular y al menos un número válido. */
+export interface CuentaApoyo {
   banco: string
   titular: string
   clabe?: string
@@ -37,21 +36,17 @@ const esCuentaValida = (digitos: string): boolean => digitos.length >= 8 && digi
 /** Una tarjeta vale solo con 16 dígitos. */
 const esTarjetaValida = (digitos: string): boolean => digitos.length === 16
 
-/**
- * Lee y valida los datos bancarios del entorno. Devuelve null si falta el
- * banco o el titular, o si no queda ningún número válido: sin datos no se
- * muestra la sección (y ningún número inválido aparece en el objeto).
- */
-export function leerApoyoEconomico(entorno: Entorno): ApoyoEconomico | null {
-  const banco = leerTexto(entorno.VITE_APOYO_BANCO)
-  const titular = leerTexto(entorno.VITE_APOYO_TITULAR)
+/** Lee una cuenta y descarta los números con longitud inválida. */
+function leerCuentaApoyo(entorno: Entorno, prefijo: 'VITE_APOYO_' | 'VITE_APOYO_2_'): CuentaApoyo | null {
+  const banco = leerTexto(entorno[`${prefijo}BANCO`])
+  const titular = leerTexto(entorno[`${prefijo}TITULAR`])
   if (banco === undefined || titular === undefined) return null
 
-  const clabe = leerDigitos(entorno.VITE_APOYO_CLABE)
-  const cuenta = leerDigitos(entorno.VITE_APOYO_CUENTA)
-  const tarjeta = leerDigitos(entorno.VITE_APOYO_TARJETA)
+  const clabe = leerDigitos(entorno[`${prefijo}CLABE`])
+  const cuenta = leerDigitos(entorno[`${prefijo}CUENTA`])
+  const tarjeta = leerDigitos(entorno[`${prefijo}TARJETA`])
 
-  const datos: ApoyoEconomico = { banco, titular }
+  const datos: CuentaApoyo = { banco, titular }
   if (esClabeValida(clabe)) datos.clabe = clabe
   if (esCuentaValida(cuenta)) datos.cuenta = cuenta
   if (esTarjetaValida(tarjeta)) datos.tarjeta = tarjeta
@@ -60,5 +55,12 @@ export function leerApoyoEconomico(entorno: Entorno): ApoyoEconomico | null {
   return hayNumeros ? datos : null
 }
 
-/** Datos con los que se compiló esta invitación (null si no se configuraron). */
-export const apoyoEconomico = leerApoyoEconomico(import.meta.env)
+/** Conserva las cuentas válidas en el orden en que se muestran. */
+export function leerCuentasApoyo(entorno: Entorno): CuentaApoyo[] {
+  const primera = leerCuentaApoyo(entorno, 'VITE_APOYO_')
+  const segunda = leerCuentaApoyo(entorno, 'VITE_APOYO_2_')
+  return [primera, segunda].filter((cuenta) => cuenta !== null)
+}
+
+/** Cuentas configuradas al compilar la invitación. */
+export const cuentasApoyo = leerCuentasApoyo(import.meta.env)

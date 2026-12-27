@@ -51,6 +51,11 @@ describe('src/config/evento.ts', () => {
     expect('botonApoyo' in evento.regalos).toBe(false)
     // El apoyo económico es sobre todo para quien no podrá asistir.
     expect(evento.regalos.textoApoyo).toContain('Si no puedes acompañarnos')
+    expect(evento.regalos.textoApoyo).toContain('a esta cuenta.')
+    // Con dos cuentas configuradas, el mismo texto en plural.
+    expect(evento.regalos.textoApoyoVarias).toBe(
+      evento.regalos.textoApoyo.replace('a esta cuenta.', 'a cualquiera de estas cuentas.'),
+    )
     expect(evento.regalos.botonDatos).toBe('Datos bancarios')
     expect('textoTransferencia' in evento.regalos).toBe(false)
     expect(JSON.stringify(evento)).not.toMatch(/\d{16,18}/)

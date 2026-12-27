@@ -373,10 +373,10 @@ test.describe('invitación', () => {
     expect(Math.abs(caja.y - (vestimenta.y + vestimenta.height))).toBeLessThanOrEqual(1)
     expect(Math.abs(galeria.y - (caja.y + caja.height))).toBeLessThanOrEqual(1)
     // El texto está a la vista; los datos bancarios empiezan ocultos detrás de un botón fácil de tocar.
-    await expect(seccion.getByText(/Si no puedes acompañarnos/)).toBeVisible()
+    await expect(seccion.getByText(/Si no puedes acompañarnos.* a cualquiera de estas cuentas\./)).toBeVisible()
     const boton = seccion.getByRole('button', { name: 'Datos bancarios' })
     await expect(boton).toHaveAttribute('aria-expanded', 'false')
-    await expect(seccion.getByText('Banco de Ejemplo')).toBeHidden()
+    await expect(seccion.getByText('Banco de Ejemplo', { exact: true })).toBeHidden()
     await expect(seccion.getByText('0021 8000 0000 0000 00')).toBeHidden()
     expect((await boton.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     // Discreto: cabe en una pantalla y su título es más chico que el de las demás secciones.
@@ -389,8 +389,8 @@ test.describe('invitación', () => {
     const tarjeta = titulo.locator('..')
     await boton.click()
     await expect(boton).toHaveAttribute('aria-expanded', 'true')
-    await expect(tarjeta.getByText('Banco de Ejemplo')).toBeVisible()
-    await expect(tarjeta.getByText('Titular de Ejemplo')).toBeVisible()
+    await expect(tarjeta.getByText('Banco de Ejemplo', { exact: true })).toBeVisible()
+    await expect(tarjeta.getByText('Titular de Ejemplo', { exact: true })).toBeVisible()
     await expect(tarjeta.getByText(/Si no puedes acompañarnos/)).toBeVisible()
     await expect(tarjeta.getByText('0021 8000 0000 0000 00')).toBeVisible()
     const estilos = (el: Element) => {
@@ -417,9 +417,29 @@ test.describe('invitación', () => {
     expect(cajaTarjeta.x).toBeGreaterThanOrEqual(12)
     expect(cajaTarjeta.x + cajaTarjeta.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) - 12)
     expect(cajaTarjeta.width).toBeLessThanOrEqual(480)
-    await seccion.getByRole('button', { name: 'Copiar CLABE' }).click()
-    await expect(seccion.getByRole('status')).toHaveText(/CLABE copiada/)
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('002180000000000000')
+    // Las dos cuentas van una debajo de la otra, separadas por una línea y sin salirse de la tarjeta.
+    const primera = tarjeta.getByRole('group', { name: 'Banco de Ejemplo, Titular de Ejemplo', exact: true })
+    const segunda = tarjeta.getByRole('group', { name: 'Otro Banco de Ejemplo, Otro Titular de Ejemplo', exact: true })
+    const cajaPrimera = await primera.boundingBox()
+    const cajaSegunda = await segunda.boundingBox()
+    if (!cajaPrimera || !cajaSegunda) throw new Error('faltan cuentas')
+    expect(cajaSegunda.y).toBeGreaterThanOrEqual(cajaPrimera.y + cajaPrimera.height)
+    expect(cajaSegunda.x).toBe(cajaPrimera.x)
+    expect(cajaSegunda.width).toBe(cajaPrimera.width)
+    expect(cajaSegunda.x).toBeGreaterThan(cajaTarjeta.x)
+    expect(cajaSegunda.x + cajaSegunda.width).toBeLessThan(cajaTarjeta.x + cajaTarjeta.width)
+    const lineaSuperior = (el: Element) => parseFloat(getComputedStyle(el).borderTopWidth)
+    expect(await primera.evaluate(lineaSuperior)).toBe(0)
+    expect(await segunda.evaluate(lineaSuperior)).toBeGreaterThanOrEqual(1)
+    // Cada botón copia el número de su cuenta y avisa junto a ella.
+    for (const [cuenta, clabe] of [
+      [primera, '002180000000000000'],
+      [segunda, '638180000000000000'],
+    ] as const) {
+      await cuenta.getByRole('button', { name: 'Copiar CLABE' }).click()
+      await expect(cuenta.getByRole('status')).toHaveText(/CLABE copiada/)
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(clabe)
+    }
     // Al tocar otra vez se ocultan los datos, no el texto.
     await boton.click()
     await expect(boton).toHaveAttribute('aria-expanded', 'false')
