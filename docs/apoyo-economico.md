@@ -2,13 +2,13 @@
 
 ## Dónde aparecen los datos bancarios
 
-La sección **Regalos** está al final de la invitación, después de "Confirma tu asistencia". Al tocar **Apoyo económico**, aparece primero un mensaje para quien no podrá asistir o prefiera apoyar a distancia. Debajo se muestran el banco, el titular y los números configurados: CLABE interbancaria, número de cuenta o número de tarjeta. Al tocar el botón otra vez, se ocultan el mensaje y los datos.
+La sección **Apoyo económico** está entre "Código de vestimenta" y "Galería". El mensaje para quien no podrá asistir o prefiera apoyar a distancia y los datos bancarios están siempre a la vista. Debajo del mensaje se muestran el banco, el titular y los números configurados: CLABE interbancaria, número de cuenta o número de tarjeta.
 
 Cada número se muestra en grupos de 4 dígitos y tiene un botón **Copiar** que lo copia al portapapeles sin espacios. Los lectores de pantalla también anuncian la confirmación (por ejemplo, "CLABE copiada").
 
 ## Los datos bancarios NO van en el repo
 
-Este repositorio es **público**: ningún número de cuenta, CLABE o tarjeta se escribe en el código ni en la configuración. `src/config/evento.ts` guarda los textos de `regalos`. Al compilar, `src/config/apoyo.ts` lee los datos bancarios de las variables de entorno. Si faltan el banco o el titular, o si ningún número es válido, se omite el botón **Apoyo económico**. La sección sigue mostrando el mensaje de agradecimiento y el aviso de lluvia de sobres.
+Este repositorio es **público**: ningún número de cuenta, CLABE o tarjeta se escribe en el código ni en la configuración. `src/config/evento.ts` guarda los textos de `regalos`. Al compilar, `src/config/apoyo.ts` lee los datos bancarios de las variables de entorno. Si falta el banco o el titular, o si ningún número es válido, se omite toda la sección **Apoyo económico**. **Regalos** sigue al final de la invitación, después de "Confirma tu asistencia", con el mensaje de agradecimiento y el aviso de lluvia de sobres.
 
 ## Cómo ponerlos en Hostinger
 
@@ -35,4 +35,4 @@ VITE_APOYO_TITULAR=Titular de Ejemplo
 VITE_APOYO_CLABE=002180000000000000   # dato ficticio, solo para probar
 ```
 
-Luego corre `pnpm dev` (o `pnpm build && pnpm preview`) y toca **Apoyo económico** en la sección **Regalos**. Debajo del mensaje para quien no podrá asistir aparecerá la CLABE de prueba con su botón **Copiar**. Nunca pongan los datos reales en este archivo si piensan compartir el proyecto: los reales van solo en Hostinger.
+Luego corre `pnpm dev` (o `pnpm build && pnpm preview`) y busca **Apoyo económico** entre "Código de vestimenta" y "Galería". Debajo del mensaje verás el banco, el titular y la CLABE de prueba con su botón **Copiar**. Nunca pongan los datos reales en este archivo si piensan compartir el proyecto: los reales van solo en Hostinger.

@@ -80,10 +80,10 @@ export interface Evento {
     readonly texto: string
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
-    /** Texto dentro del desplegable de apoyo económico, antes de los datos bancarios. */
+    /** Texto de la sección Apoyo económico, antes de los datos bancarios. */
     readonly textoApoyo: string
-    /** Botón que despliega el apoyo económico (solo si hay datos bancarios). */
-    readonly botonApoyo: string
+    /** Título de la sección Apoyo económico (solo se muestra si hay datos bancarios). */
+    readonly tituloApoyo: string
   }
   readonly confirmacion: {
     readonly fechaLimite: string
@@ -179,7 +179,7 @@ export const evento = {
     lluviaDeSobres: true,
     textoSobres: 'El día de la boda habrá lluvia de sobres.',
     textoApoyo: 'Si no puedes acompañarnos o prefieres hacerlo a distancia, puedes apoyarnos por transferencia o depósito a esta cuenta.',
-    botonApoyo: 'Apoyo económico',
+    tituloApoyo: 'Apoyo económico',
   },
   confirmacion: {
     fechaLimite: '2027-01-19', fechaLimiteTexto: '19 de enero de 2027',
