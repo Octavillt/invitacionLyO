@@ -6,17 +6,20 @@ import { describe, expect, it } from 'vitest'
 const carpeta = resolve(import.meta.dirname, '../../public/fotos')
 
 const ESPERADAS: Record<string, readonly [number, number]> = {
-  'portada-movil.webp': [1080, 1350],
-  'portada-escritorio.webp': [1920, 1080],
-  'historia-1.webp': [900, 1200],
-  'historia-2.webp': [900, 1200],
-  'interludio.webp': [639, 426],
-  'galeria-1.webp': [1200, 800],
-  'galeria-2.webp': [800, 1200],
-  'galeria-3.webp': [800, 1200],
-  'galeria-4.webp': [1200, 800],
+  'portada-movil.webp': [1662, 2493],
+  'portada-escritorio.webp': [2320, 1305],
+  'historia-1.webp': [1200, 1600],
+  'historia-2.webp': [1200, 1600],
+  'interludio.webp': [1200, 800],
+  'galeria-1.webp': [1500, 1000],
+  'galeria-2.webp': [1000, 1500],
+  'galeria-3.webp': [1000, 1500],
+  'galeria-4.webp': [1500, 1000],
   'vista-previa.jpg': [1200, 630],
 }
+
+/** Las portadas llenan la pantalla y necesitan más detalle; el resto pesa menos de 300 KB. */
+const limiteKb = (archivo: string) => (archivo.startsWith('portada-') ? 400 : 300)
 
 interface InfoImagen {
   ancho: number
@@ -84,13 +87,13 @@ describe('fotos del sitio (public/fotos)', () => {
   })
 
   for (const [archivo, [ancho, alto]] of Object.entries(ESPERADAS)) {
-    it(`${archivo}: mide ${ancho}×${alto}, pesa menos de 300 KB y no trae metadatos (ubicación, cámara)`, () => {
+    it(`${archivo}: mide ${ancho}×${alto}, pesa menos de ${limiteKb(archivo)} KB y no trae metadatos (ubicación, cámara)`, () => {
       const ruta = resolve(carpeta, archivo)
       const buf = readFileSync(ruta)
       const info = archivo.endsWith('.webp') ? leerWebp(buf) : leerJpeg(buf)
       expect({ ancho: info.ancho, alto: info.alto }).toEqual({ ancho, alto })
       expect(info.metadatos).toEqual([])
-      expect(statSync(ruta).size).toBeLessThan(300 * 1024)
+      expect(statSync(ruta).size).toBeLessThan(limiteKb(archivo) * 1024)
     })
   }
 })

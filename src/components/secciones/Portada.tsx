@@ -6,12 +6,17 @@ export function Portada() {
   return (
     <header className={styles.portada}>
       <picture>
-        <source media="(min-width: 768px)" srcSet={evento.fotos.portadaEscritorio} />
+        {/* En tabletas en vertical usamos la foto vertical porque la horizontal
+            se ampliaba demasiado y recortaba a los novios. */}
+        <source
+          media="(min-width: 768px) and (orientation: landscape)"
+          srcSet={evento.fotos.portadaEscritorio}
+        />
         <img
           src={evento.fotos.portadaMovil}
           alt={evento.textosFotos.portada}
-          width={1080}
-          height={1350}
+          width={1662}
+          height={2493}
           fetchPriority="high"
           className={styles.foto}
         />

@@ -6,8 +6,8 @@ import styles from './Galeria.module.css'
 const ORIENTACIONES = ['horizontal', 'vertical', 'vertical', 'horizontal'] as const
 
 const MEDIDAS = {
-  horizontal: { width: 1200, height: 800 },
-  vertical: { width: 800, height: 1200 },
+  horizontal: { width: 1500, height: 1000 },
+  vertical: { width: 1000, height: 1500 },
 } as const
 
 /**
