@@ -57,6 +57,16 @@ describe('App', () => {
     expect(historia).toEqual(evento.textosFotos.historia)
   })
 
+  it('"Nuestra historia" cuenta la historia real, sin textos de relleno', () => {
+    const { container } = render(<App />)
+    const seccion = container.querySelector('section#nuestra-historia')
+    expect(evento.historia).toHaveLength(2)
+    for (const parrafo of evento.historia) expect(seccion).toHaveTextContent(parrafo)
+    expect(seccion).toHaveTextContent('Ingeniería en Sistemas Computacionales')
+    expect(seccion).toHaveTextContent('Reforma en época de Día de Muertos')
+    expect(container).not.toHaveTextContent(/aquí irá|y aquí, otro/i)
+  })
+
   it('la galería muestra las 4 fotos con su texto, medidas y carga diferida', () => {
     const { container } = render(<App />)
     expect(screen.getByRole('heading', { name: 'Galería' })).toBeInTheDocument()

@@ -89,7 +89,7 @@ test.describe('invitación', () => {
   test('la portada muestra el monograma, el titular y la fecha', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Leslie & Octavio' })).toBeVisible()
-    await expect(page.getByText('¡Nos casamos!')).toBeVisible()
+    await expect(page.getByText('¡Nos casamos!', { exact: true })).toBeVisible()
     await expect(page.getByText('Viernes 19 de febrero de 2027').first()).toBeVisible()
   })
 
