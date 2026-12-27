@@ -54,6 +54,12 @@
   animation: desplegar 0.2s ease-out;
 }
 
+.cuenta + .cuenta {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--champana);
+}
+
 @keyframes desplegar {
   from {
     opacity: 0;

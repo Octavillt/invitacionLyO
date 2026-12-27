@@ -174,6 +174,7 @@ describe('App', () => {
     expect(regalos).toHaveTextContent(evento.regalos.textoSobres)
     expect(container.querySelector('section#apoyo-economico')).toBeNull()
     expect(container).not.toHaveTextContent(evento.regalos.textoApoyo)
+    expect(container).not.toHaveTextContent(evento.regalos.textoApoyoVarias)
   })
 
   it('sin contactos de WhatsApp no muestra enlaces a wa.me', () => {

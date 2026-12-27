@@ -80,8 +80,10 @@ export interface Evento {
     readonly texto: string
     readonly lluviaDeSobres: boolean
     readonly textoSobres: string
-    /** Texto de la sección Apoyo económico, antes de los datos bancarios. */
+    /** Texto de Apoyo económico cuando hay una sola cuenta. */
     readonly textoApoyo: string
+    /** Texto de Apoyo económico cuando hay varias cuentas. */
+    readonly textoApoyoVarias: string
     /** Título de la sección Apoyo económico (solo se muestra si hay datos bancarios). */
     readonly tituloApoyo: string
     /** Botón que despliega los datos bancarios dentro de la tarjeta de apoyo económico. */
@@ -181,6 +183,7 @@ export const evento = {
     lluviaDeSobres: true,
     textoSobres: 'El día de la boda habrá lluvia de sobres.',
     textoApoyo: 'Si no puedes acompañarnos o prefieres hacerlo a distancia, puedes apoyarnos por transferencia o depósito a esta cuenta.',
+    textoApoyoVarias: 'Si no puedes acompañarnos o prefieres hacerlo a distancia, puedes apoyarnos por transferencia o depósito a cualquiera de estas cuentas.',
     tituloApoyo: 'Apoyo económico',
     botonDatos: 'Datos bancarios',
   },

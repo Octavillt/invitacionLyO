@@ -22,7 +22,7 @@ test.describe('accesibilidad (WCAG 2.1 AA)', () => {
     await page.evaluate(() => document.fonts.ready)
     await page.getByRole('group', { name: 'Colores que sí para ella' }).getByRole('radio', { name: 'Negro' }).click()
     await page.getByRole('button', { name: 'Datos bancarios' }).click()
-    await expect(page.getByRole('button', { name: 'Copiar CLABE' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copiar CLABE' })).toHaveCount(2)
     const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     const resumen = resultado.violations.map((v) => ({
       regla: v.id,
