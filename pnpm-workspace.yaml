@@ -1,0 +1,7 @@
+# exceljs 4.4.0 (última versión estable) pide versiones vulnerables de estas dos dependencias:
+# unzipper (CVE-2026-59972) y uuid (CVE-2026-41907). uuid se queda en la rama 11 porque es la
+# última que funciona con require, que es como la carga exceljs.
+# Se puede quitar cuando exceljs publique una versión que ya las pida corregidas.
+overrides:
+  'exceljs>unzipper': ^0.12.5
+  'exceljs>uuid': ^11.1.1
