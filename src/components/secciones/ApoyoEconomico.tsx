@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apoyoEconomico, type ApoyoEconomico as DatosApoyo } from '../../config/apoyo'
 import { evento } from '../../config/evento'
+import { Icono } from '../decoracion/Icono'
 import { Seccion } from '../Seccion'
 import styles from './ApoyoEconomico.module.css'
 import { DatosBancarios } from './DatosBancarios'
@@ -10,22 +11,23 @@ interface PropsApoyoEconomico {
   datos?: DatosApoyo | null
 }
 
-/** Apoyo económico en una tarjeta discreta: texto siempre a la vista y datos bancarios desplegables. Sin datos no se muestra. */
+/** Tarjeta con el mismo estilo que las de Ceremonia y Recepción. Solo se muestra si hay datos bancarios. */
 export function ApoyoEconomico({ datos = apoyoEconomico }: PropsApoyoEconomico) {
   const [abierto, setAbierto] = useState(false)
   if (datos === null) return null
   const { regalos } = evento
 
   return (
-    <Seccion id="apoyo-economico" fondo="marfil" compacta>
+    <Seccion id="apoyo-economico" fondo="gris" compacta>
       <div className={styles.tarjeta}>
+        <Icono nombre="billetera" tamaño={30} className={styles.icono} />
         <h2 id="apoyo-economico-titulo" className={styles.titulo}>
           {regalos.tituloApoyo}
         </h2>
         <p className={styles.texto}>{regalos.textoApoyo}</p>
         <button
           type="button"
-          className={styles.boton}
+          className={`boton-secundario ${styles.boton}`}
           aria-expanded={abierto}
           aria-controls="apoyo-economico-datos"
           onClick={() => setAbierto((valor) => !valor)}
