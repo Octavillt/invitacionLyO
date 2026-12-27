@@ -11,6 +11,7 @@ export type NombreIcono =
   | 'regalo'
   | 'reloj'
   | 'sobre'
+  | 'billetera'
 
 interface PropsIcono {
   nombre: NombreIcono
@@ -79,6 +80,12 @@ const formas: Record<NombreIcono, ReactElement> = {
     <>
       <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
       <path d="m4.5 7 7.5 5.5L19.5 7" />
+    </>
+  ),
+  billetera: (
+    <>
+      <path d="M18.5 8.5V6A1.5 1.5 0 0 0 17 4.5H5.5a2 2 0 0 0 0 4H19a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5.5a2 2 0 0 1-2-2v-11" />
+      <path d="M20.5 12h-4a2 2 0 0 0 0 4h4" />
     </>
   ),
 }
