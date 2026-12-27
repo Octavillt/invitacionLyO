@@ -54,7 +54,22 @@ function configuracion() {
     .filter((destino) => destino && destino.telefono && destino.apikey)
   let urlSitio = textoCelda(propiedades.getProperty('URL_SITIO'))
   if (urlSitio && urlSitio.charAt(urlSitio.length - 1) !== '/') urlSitio += '/'
-  return { correos, whatsapp, urlSitio }
+  const apikeys = {
+    Octavio: textoCelda(propiedades.getProperty('APIKEY_OCTAVIO')),
+    Leslie: textoCelda(propiedades.getProperty('APIKEY_LESLIE')),
+  }
+  return { correos, whatsapp, apikeys, urlSitio }
+}
+
+/** Hoja donde el sistema anota (Avisos, Envíos); la crea con sus encabezados si no existe. */
+function hojaDeRegistro(nombre, encabezados) {
+  const libro = SpreadsheetApp.getActiveSpreadsheet()
+  let hoja = libro.getSheetByName(nombre)
+  if (!hoja) {
+    hoja = libro.insertSheet(nombre)
+    hoja.appendRow(encabezados)
+  }
+  return hoja
 }
 
 function respuestaJson(datos) {
